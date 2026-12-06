@@ -28,5 +28,17 @@
 		"order": 50,
 		"action": { "type": "view", "path": "network/firewall" },
 		"depends": { "fs": { "/nonexistent": "executable" } }
+	},
+	"admin/status/firewall": {
+		"title": "Firewall",
+		"order": 20,
+		"action": { "type": "view", "path": "status/firewall" },
+		"depends": { "fs": { "/nonexistent": "executable" } }
+	},
+	"admin/network/dns": {
+		"title": "DNS",
+		"order": 45,
+		"action": { "type": "view", "path": "network/dns" },
+		"depends": { "fs": { "/nonexistent": "executable" } }
 	}
 }
