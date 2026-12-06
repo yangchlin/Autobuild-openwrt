@@ -43,8 +43,11 @@ uci set network.lan.dns="$GATEWAY"
 uci -q delete network.wan
 uci -q delete network.wan6
 
-# ---------- 6. 关 DHCP（纯交换机，地址由上级路由分配）----------
+# ---------- 6. 关 DHCP / IPv6 下发（纯交换机，地址由上级路由分配）----------
 uci -q set dhcp.lan.ignore='1'
+uci -q set dhcp.lan.ra='disabled'
+uci -q set dhcp.lan.dhcpv6='disabled'
+uci -q set dhcp.lan.ndp='disabled'
 
 # ---------- 7. 设置 Carbon 为默认主题 + 中文界面 ----------
 uci set luci.main.mediaurlbase='/luci-static/carbon'
