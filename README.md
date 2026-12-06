@@ -25,7 +25,7 @@
 
 1. 把本仓库推送到 GitHub；
 2. 打开 **Actions → 编译 mowrt 25.12 固件 → Run workflow**；
-3. 下拉选择「设备+模式」（如 `X86_64-纯交换机`、`CR660X-路由器`、`Newifi_D2-旁路由`）；如需要 IPTV 组播（`rtp2httpd` + `luci-app-rtp2httpd` + `igmpproxy` + 99-iptv 默认配置），勾选 `iptv`；在 `frp` 里选服务端/客户端，需要 RustDesk 再勾 `rustdesk`；如果是 CR660X，在 `cr660x_model` 里选具体型号（CR6606/CR6608/CR6609）；可选在 `ipaddr` / `gateway` 填自定义管理 IP / 上游网关，在 `wifi_ssid_2g` / `wifi_ssid_5g` / `wifi_pass` 填 WiFi 名称与密码（留空都用默认）；点击运行；
+3. 下拉选择「设备+模式」（如 `X86_64-纯交换机`、`CR660X-路由器`、`Newifi_D2-旁路由`）；如需要 IPTV 组播（`rtp2httpd` + `luci-app-rtp2httpd` + `igmpproxy` + 99-iptv 默认配置），勾选 `iptv`；在 `frp` 里选服务端/客户端，需要 RustDesk 再勾 `rustdesk`；需要 KMS 激活服务器（vlmcsd）勾 `kms`；如果是 CR660X，在 `cr660x_model` 里选具体型号（CR6606/CR6608/CR6609），需要 MTK 闭源 WiFi 驱动再勾 `mtk_wifi`；可选在 `ipaddr` / `gateway` 填自定义管理 IP / 上游网关，在 `wifi_ssid_2g` / `wifi_ssid_5g` / `wifi_pass` 填 WiFi 名称与密码（留空都用默认）；点击运行；
 4. 编译完成后，在运行页下载固件（Artifacts，保留 30 天）。
 
 ## 三类固件的默认行为
@@ -42,13 +42,13 @@
 **路由器（`*.config`，由 `99-router` 设置）**
 - 保留 WAN / NAT / DHCP / PPPoE；
 - 管理 IP `192.168.6.2`；
-- 不含额外插件（已精简）；USB 存储设备保留 Samba / 磁盘管理，需要其它插件时在对应 `.config` 里自行加回。
+- 不含额外插件（已精简）；保留**磁盘管理**（带 USB 的设备还保留 Samba），需要其它插件时在对应 `.config` 里自行加回。
 
 **旁路由（`*-bypass.config`，由 `99-bypass` 设置）**
 - 无 WAN，所有网口 + WiFi 并入 `br-lan`，流量全走 LAN；
 - 管理 IP `192.168.6.2`，网关 / DNS 指向主路由 `192.168.6.1`（改 `99-bypass` 里的变量即可）；
 - 关闭 DHCP（由主路由分配），开启 IPv4 转发；
-- 不含额外插件（已精简）；USB 存储设备保留 Samba / 磁盘管理，需要其它插件时在对应 `.config` 里自行加回。
+- 不含额外插件（已精简）；保留**磁盘管理**（带 USB 的设备还保留 Samba），需要其它插件时在对应 `.config` 里自行加回。
 
 ## FRP / RustDesk（仅路由器/旁路由，两个独立选项）
 

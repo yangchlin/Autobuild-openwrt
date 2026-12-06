@@ -31,10 +31,10 @@ add_port() {
 WANDEV=$(uci -q get network.wan.device)
 [ -n "$WANDEV" ] && add_port "$WANDEV"
 
-# ---------- 3. x86：其余 eth 口也并入（DSA/WiFi 设备无 ethX 会自然跳过）----------
-for p in eth1 eth2 eth3 eth4 eth5 eth6 eth7; do
-    [ -d "/sys/class/net/$p" ] && add_port "$p"
-done
+# ---------- 3. x86：其余 eth 口不并入 br-lan（留给 IPTV 等独立用途）----------
+# 只有「wan 口 + 原有 lan 口」进 br-lan；eth2..ethN 保持独立，
+# 可在 LuCI 里单独建 IPTV 接口，或直接接 IPTV 网线。
+# （DSA/WiFi 设备没有 ethX，自然没有影响）
 
 # ---------- 4. 删除 WAN / WAN6 ----------
 uci -q delete network.wan
