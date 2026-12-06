@@ -1,0 +1,347 @@
+# ============================================================
+#  mowrt 25.12 固件 —— MT7621 (ramips) 架构：CR660X / Newifi_D2
+#  源码：Heleguo/immortalwrt openwrt-25.12（含 MTK 闭源 WiFi 驱动）
+#  主题：Carbon 默认（另含 7Dollar / Vantage）
+#  交换机（*-switch）：99-switch——网口全并 br-lan、无 WAN、关 DHCP、192.168.6.5
+#  路由器（*.config）：99-router——保留 WAN/NAT/DHCP/PPPoE，管理 IP 192.168.6.2
+#  旁路由（*-bypass）：99-bypass——无 WAN、网关/DNS 指向主路由、192.168.6.2
+#  WiFi：CR660X 可选 MTK 闭源驱动（mtk_wifi），自动桥进 br-lan、界面汉化
+# ============================================================
+
+name: 编译 mowrt MT7621 固件
+run-name: 'mowrt-mt7621-${{ inputs.version }} · ${{ github.event.inputs.target }}'
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: '选择设备与模式（纯交换机 / 路由器 / 旁路由）'
+        required: true
+        type: choice
+        default: 'CR660X-路由器'
+        options:
+          - CR660X-纯交换机
+          - CR660X-路由器
+          - CR660X-旁路由
+          - Newifi_D2-纯交换机
+          - Newifi_D2-路由器
+          - Newifi_D2-旁路由
+      iptv:
+        description: '编译 IPTV 相关（rtp2httpd + luci-app-rtp2httpd + igmpproxy + 99-iptv 默认配置，仅路由器/旁路由；不需要就不勾）'
+        required: false
+        type: boolean
+        default: false
+      frp:
+        description: 'FRP 角色（仅路由器/旁路由）：不编译 / 服务端(frps) / 客户端(frpc) / 服务端加客户端'
+        required: false
+        type: choice
+        default: '不编译'
+        options:
+          - 不编译
+          - 服务端
+          - 客户端
+          - 服务端加客户端
+      cr660x_model:
+        description: 'CR660X 具体型号（仅 CR660X 生效）：CR6606(移动) / CR6608(联通) / CR6609(电信)'
+        required: false
+        type: choice
+        default: 'CR6606'
+        options:
+          - CR6606
+          - CR6608
+          - CR6609
+      mtk_wifi:
+        description: '使用 MTK 闭源 WiFi 驱动（仅 CR660X 的 MT7915；替换开源 mt7915e，WiFi 自动进 br-lan + 界面汉化）'
+        required: false
+        type: boolean
+        default: false
+      ipaddr:
+        description: '管理 IP（可选，如 192.168.6.5；留空用默认：交换机 192.168.6.5 / 路由与旁路由 192.168.6.2）'
+        required: false
+        type: string
+      gateway:
+        description: '上游网关（可选，仅交换机/旁路由；留空则按 IP 推导同网段 .1）'
+        required: false
+        type: string
+      wifi_ssid_2g:
+        description: '2.4G WiFi 名称（可选；留空用 MyHome）'
+        required: false
+        type: string
+      wifi_ssid_5g:
+        description: '5G WiFi 名称（可选；留空用 MyHome-5G）'
+        required: false
+        type: string
+      wifi_pass:
+        description: 'WiFi 密码（可选；留空用 1234567890；至少 8 位）'
+        required: false
+        type: string
+      version:
+        description: '固件版本号（显示在运行名里，默认 25.12.6）'
+        required: false
+        type: string
+        default: '25.12.6'
+
+env:
+  ENABLE_IPTV: ${{ github.event.inputs.iptv }}
+  FRP_ROLE: ${{ github.event.inputs.frp }}
+  CR660X_MODEL: ${{ github.event.inputs.cr660x_model }}
+  ENABLE_MTK_WIFI: ${{ github.event.inputs.mtk_wifi }}
+  IPADDR: ${{ github.event.inputs.ipaddr }}
+  GWADDR: ${{ github.event.inputs.gateway }}
+  WIFI_SSID_2G: ${{ github.event.inputs.wifi_ssid_2g }}
+  WIFI_SSID_5G: ${{ github.event.inputs.wifi_ssid_5g }}
+  WIFI_PASS: ${{ github.event.inputs.wifi_pass }}
+  FW_VERSION: ${{ github.event.inputs.version }}
+  TZ: Asia/Shanghai
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      # ---------- 0. 解析目标 ----------
+      - name: 解析目标配置
+        run: |
+          case "${{ github.event.inputs.target }}" in
+            "CR660X-纯交换机")   REAL_TARGET=CR660X-switch ;;
+            "CR660X-路由器")     REAL_TARGET=CR660X ;;
+            "CR660X-旁路由")     REAL_TARGET=CR660X-bypass ;;
+            "Newifi_D2-纯交换机") REAL_TARGET=Newifi_D2-switch ;;
+            "Newifi_D2-路由器")   REAL_TARGET=Newifi_D2 ;;
+            "Newifi_D2-旁路由")   REAL_TARGET=Newifi_D2-bypass ;;
+            *) echo "未知目标，请检查选项"; exit 1 ;;
+          esac
+          echo "REAL_TARGET=$REAL_TARGET" >> $GITHUB_ENV
+          echo "REPO_URL=https://github.com/Heleguo/immortalwrt" >> $GITHUB_ENV
+          echo "REPO_BRANCH=openwrt-25.12" >> $GITHUB_ENV
+          echo "解析结果：$REAL_TARGET"
+
+      # ---------- 1. 检出仓库 ----------
+      - name: 检出仓库
+        uses: actions/checkout@v5
+
+      # ---------- 2. 释放磁盘空间 ----------
+      - name: 释放磁盘空间
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/hostedtoolcache || true
+          df -h
+
+      # ---------- 3. 安装编译依赖 ----------
+      - name: 安装编译依赖
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential bzip2 ccache cmake cpio curl device-tree-compiler fastjar flex gawk gettext gcc-multilib g++-multilib git gperf haveged help2man intltool lib32gcc-s1 libc6-dev-i386 libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libreadline-dev libssl-dev libtool libz-dev locales m4 ninja-build patch pkgconf python3 python3-pyelftools python3-setuptools quilt rsync scons subversion swig time texinfo unzip wget xsltproc zstd
+
+      # ---------- 3.5 查看系统配置 ----------
+      - name: 查看当前环境配置
+        run: |
+          echo "==== 当前 CPU 核心数 ===="
+          nproc
+          echo "==== 详细 CPU 信息 ===="
+          lscpu | grep -E "^CPU\(s\):|^Model name:|^Thread"
+
+      # ---------- 4. 拉源码 + 软件源 + 主题/插件 ----------
+      - name: 拉取源码并集成主题与 rtp2httpd
+        run: |
+          git clone --depth 1 -b $REPO_BRANCH $REPO_URL openwrt
+          cd openwrt
+          echo 'src-git rtp2httpd https://github.com/stackia/rtp2httpd.git;v3.17.2' >> feeds.conf.default
+          ./scripts/feeds update -a
+          cp feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile
+          ./scripts/feeds install -a
+          git clone --depth 1 https://github.com/itsmaiGe/luci-theme-7dollar.git feeds/luci/themes/luci-theme-7dollar
+          git clone --depth 1 https://github.com/mrjoechen/luci-theme-carbon.git feeds/luci/themes/luci-theme-carbon
+          git clone --depth 1 https://github.com/lawzhougc/luci-theme-vantage.git /tmp/luci-theme-vantage-src
+          cp -r /tmp/luci-theme-vantage-src/luci-theme-vantage feeds/luci/themes/luci-theme-vantage
+          cp -r /tmp/luci-theme-vantage-src/luci-app-vantage feeds/luci/applications/luci-app-vantage
+          git clone --depth 1 https://github.com/sbwml/openwrt_pkgs.git /tmp/openwrt_pkgs
+          cp -r /tmp/openwrt_pkgs/luci-app-autoreboot feeds/luci/applications/luci-app-autoreboot
+          ./scripts/feeds update -i
+          ./scripts/feeds install -p luci luci-theme-7dollar
+          ./scripts/feeds install -p luci luci-theme-carbon
+          ./scripts/feeds install -p luci luci-theme-vantage
+          ./scripts/feeds install -p luci luci-app-vantage
+          ./scripts/feeds install -p luci luci-app-autoreboot
+
+      # ---------- 4.5 自定义 banner / 发行版名 ----------
+      - name: 自定义 SSH 登录 banner、发行版名与中文提示
+        run: |
+          cp files/banner openwrt/package/base-files/files/etc/banner
+          cp files/apk-cheatsheet.sh openwrt/package/base-files/files/etc/profile.d/apk-cheatsheet.sh
+          cp files/00-passwordless-root.sh openwrt/package/base-files/files/etc/profile.d/00-passwordless-root.sh
+          cp files/openwrt_release openwrt/package/base-files/files/etc/openwrt_release
+          cp files/os-release openwrt/package/base-files/files/etc/os-release
+
+      # ---------- 4.7 MTK WiFi 适配（汉化 + 自动桥接 + SSID）----------
+      - name: MTK WiFi 适配（汉化 + 自动桥接 br-lan）
+        run: |
+          [ "$ENABLE_MTK_WIFI" = "true" ] || { echo "未启用 MTK 驱动，跳过"; exit 0; }
+          case "$REAL_TARGET" in CR660X*) ;; *) echo "非 CR660X，跳过"; exit 0 ;; esac
+
+          # 1) 汉化 LuCI 页面
+          D=openwrt/package/mtk/luci-app-mtk/luasrc/view/admin_mtk
+          if [ -d "$D" ]; then
+            python3 files/mtk-zh.py "$D"
+          else
+            echo "未找到 $D，跳过汉化"
+          fi
+
+          # 2) WiFi 接口自动加入 br-lan
+          mkdir -p openwrt/package/base-files/files/etc/hotplug.d/net
+          cp files/20-mtk-wifi-bridge openwrt/package/base-files/files/etc/hotplug.d/net/20-mtk-wifi-bridge
+          chmod +x openwrt/package/base-files/files/etc/hotplug.d/net/20-mtk-wifi-bridge
+          echo "已加入 MTK WiFi 自动桥接脚本"
+
+          # 3) WiFi 名称 / 密码（MTK 驱动读 /etc/wireless/mediatek/mt7915.dbdc.b0/b1.dat）
+          S2G="${WIFI_SSID_2G:-MyHome}"
+          S5G="${WIFI_SSID_5G:-MyHome-5G}"
+          PASS="${WIFI_PASS:-1234567890}"
+          D2=openwrt/package/mtk/wifi-profile/files/mt7915
+          if [ -d "$D2" ]; then
+            sed -i "s|^SSID=.*|SSID=${S2G}|; s|^SSID1=.*|SSID1=${S2G}|; s|^WPAPSK=.*|WPAPSK=${PASS}|; s|^WPAPSK1=.*|WPAPSK1=${PASS}|" "$D2/mt7915.dbdc.b0.dat"
+            sed -i "s|^SSID=.*|SSID=${S5G}|; s|^SSID1=.*|SSID1=${S5G}|; s|^WPAPSK=.*|WPAPSK=${PASS}|; s|^WPAPSK1=.*|WPAPSK1=${PASS}|" "$D2/mt7915.dbdc.b1.dat"
+            # .dat 由 wifi-profile 包自己 INSTALL_BIN 到 /etc/wireless/，不要再通过 base-files 拷一份
+            echo "已写入 MTK WiFi：2.4G=${S2G} 5G=${S5G}"
+          else
+            echo "未找到 $D2，跳过 WiFi 名称/密码"
+          fi
+
+      # ---------- 5. 载入配置 + defconfig 补全 ----------
+      - name: 载入配置并 defconfig 补全
+        working-directory: openwrt
+        run: |
+          cp ../${{ env.REAL_TARGET }}.config .config
+
+          if [[ "$REAL_TARGET" != *switch* ]]; then
+            if [[ "$FRP_ROLE" == *服务端* ]]; then
+              echo 'CONFIG_PACKAGE_luci-app-frps=y' >> .config
+              echo 'CONFIG_PACKAGE_luci-i18n-frps-zh-cn=y' >> .config
+            fi
+            if [[ "$FRP_ROLE" == *客户端* ]]; then
+              sed -i 's|^# CONFIG_PACKAGE_luci-app-frpc is not set.*$|CONFIG_PACKAGE_luci-app-frpc=y|' .config
+              sed -i 's|^# CONFIG_PACKAGE_luci-i18n-frpc-zh-cn is not set.*$|CONFIG_PACKAGE_luci-i18n-frpc-zh-cn=y|' .config
+            fi
+          fi
+
+          if [[ "$REAL_TARGET" != *switch* && "$ENABLE_IPTV" == "true" ]]; then
+            echo 'CONFIG_PACKAGE_rtp2httpd=y' >> .config
+            echo 'CONFIG_PACKAGE_luci-app-rtp2httpd=y' >> .config
+            echo 'CONFIG_PACKAGE_igmpproxy=y' >> .config
+          fi
+
+          # 修复 weechat 循环依赖，避免 defconfig 丢配置
+          rm -rf package/feeds/packages/weechat package/feeds/luci/luci-app-weechat 2>/dev/null || true
+
+          # 目标设备：CR660X 由 cr660x_model 选择；Newifi_D2 固定
+          case "$REAL_TARGET" in
+            Newifi_D2*) DEVCONF='CONFIG_TARGET_ramips_mt7621_DEVICE_d-team_newifi-d2=y' ;;
+            CR660X*)
+              case "$CR660X_MODEL" in
+                CR6608*) DEVCONF='CONFIG_TARGET_ramips_mt7621_DEVICE_xiaomi_mi-router-cr6608=y' ;;
+                CR6609*) DEVCONF='CONFIG_TARGET_ramips_mt7621_DEVICE_xiaomi_mi-router-cr6609=y' ;;
+                *)       DEVCONF='CONFIG_TARGET_ramips_mt7621_DEVICE_xiaomi_mi-router-cr6606=y' ;;
+              esac
+              echo "$DEVCONF" >> .config
+              ;;
+          esac
+
+          # MTK 闭源 WiFi 驱动（可选，仅 CR660X）：整套替换开源 WiFi 栈
+          if [[ "$REAL_TARGET" == CR660X* && "$ENABLE_MTK_WIFI" == "true" ]]; then
+            for p in kmod-mt7915e kmod-mt7915-firmware wpad-basic-mbedtls iw iwinfo libiwinfo-lua wifi-scripts; do
+              sed -i "s|^CONFIG_PACKAGE_${p}=y|# CONFIG_PACKAGE_${p} is not set|" .config
+            done
+            echo 'CONFIG_PACKAGE_mt7915=y' >> .config
+            echo 'CONFIG_PACKAGE_wifi-profile=y' >> .config
+            echo 'CONFIG_PACKAGE_datconf=y' >> .config
+            echo 'CONFIG_PACKAGE_luci-app-mtk=y' >> .config
+          fi
+
+          # 保险：删掉可能锁死工具链版本的行
+          sed -i '/^CONFIG_GCC_VERSION=/d; /^CONFIG_GCC_USE_VERSION=/d; /^CONFIG_BINUTILS_VERSION=/d' .config
+
+          make defconfig
+          echo "=== 主题确认 ==="
+          grep -E "CONFIG_PACKAGE_luci-theme-7dollar=y" .config || echo "!!! 未找到 7dollar 主题"
+          echo "=== 中文语言包确认 ==="
+          if ! grep -q "CONFIG_PACKAGE_luci-i18n-base-zh-cn=y" .config; then
+            echo "!!! defconfig 丢了中文语言包，强制补回"
+            sed -i 's|^# CONFIG_PACKAGE_luci-i18n-base-zh-cn is not set.*$|CONFIG_PACKAGE_luci-i18n-base-zh-cn=y|' .config
+            grep -q "^CONFIG_PACKAGE_luci-i18n-base-zh-cn=" .config || echo 'CONFIG_PACKAGE_luci-i18n-base-zh-cn=y' >> .config
+            make defconfig
+          fi
+          grep -E "CONFIG_PACKAGE_luci-i18n-base-zh-cn=y" .config || echo "!!! 仍未找到中文语言包"
+          echo "=== 目标设备确认 ==="
+          grep -qF "$DEVCONF" .config && echo "设备 OK：$DEVCONF" || echo "!!! 目标设备未选中（$DEVCONF）"
+
+      # ---------- 6. 写入默认配置脚本 ----------
+      - name: 写入默认配置脚本
+        working-directory: openwrt
+        env:
+          TARGET: ${{ env.REAL_TARGET }}
+        run: |
+          mkdir -p package/base-files/files/etc/uci-defaults
+          if [[ "$TARGET" == *switch* ]]; then
+            cp ../99-switch package/base-files/files/etc/uci-defaults/99-switch
+            chmod +x package/base-files/files/etc/uci-defaults/99-switch
+            mkdir -p package/base-files/files/usr/share/luci/menu.d
+            cp ../files/zzz-mowrt-menu.json package/base-files/files/usr/share/luci/menu.d/zzz-mowrt-menu.json
+          elif [[ "$TARGET" == *bypass* ]]; then
+            cp ../99-bypass package/base-files/files/etc/uci-defaults/99-bypass
+            chmod +x package/base-files/files/etc/uci-defaults/99-bypass
+          else
+            cp ../99-router package/base-files/files/etc/uci-defaults/99-router
+            chmod +x package/base-files/files/etc/uci-defaults/99-router
+          fi
+          IP="${IPADDR%%/*}"
+          GW="$GWADDR"
+          if [ -n "$IP" ] && [ -z "$GW" ]; then
+            GW="$(echo "$IP" | cut -d. -f1-3).1"
+          fi
+          case "$TARGET" in
+            *switch*)
+              if [ -n "$IP" ]; then sed -i "s|192\.168\.6\.5/24|${IP}/24|" package/base-files/files/etc/uci-defaults/99-switch; fi
+              if [ -n "$GW" ]; then sed -i "s|GATEWAY='192\.168\.6\.1'|GATEWAY='${GW}'|" package/base-files/files/etc/uci-defaults/99-switch; fi
+              ;;
+            *bypass*)
+              if [ -n "$IP" ]; then sed -i "s|192\.168\.6\.2/24|${IP}/24|" package/base-files/files/etc/uci-defaults/99-bypass; fi
+              if [ -n "$GW" ]; then sed -i "s|GATEWAY='192\.168\.6\.1'|GATEWAY='${GW}'|" package/base-files/files/etc/uci-defaults/99-bypass; fi
+              ;;
+            *)
+              if [ -n "$IP" ]; then sed -i "s|192\.168\.6\.2/24|${IP}/24|" package/base-files/files/etc/uci-defaults/99-router; fi
+              ;;
+          esac
+          esc() { printf '%s' "$1" | sed 's/[\\&|]/\\&/g'; }
+          case "$TARGET" in
+            *switch*) DEST="package/base-files/files/etc/uci-defaults/99-switch" ;;
+            *bypass*) DEST="package/base-files/files/etc/uci-defaults/99-bypass" ;;
+            *)        DEST="package/base-files/files/etc/uci-defaults/99-router" ;;
+          esac
+          if [ -n "$WIFI_SSID_2G" ]; then sed -i "s|WIFI_SSID_2G='MyHome'|WIFI_SSID_2G='$(esc "$WIFI_SSID_2G")'|" "$DEST"; fi
+          if [ -n "$WIFI_SSID_5G" ]; then sed -i "s|WIFI_SSID_5G='MyHome-5G'|WIFI_SSID_5G='$(esc "$WIFI_SSID_5G")'|" "$DEST"; fi
+          if [ -n "$WIFI_PASS" ]; then sed -i "s|WIFI_PASS='1234567890'|WIFI_PASS='$(esc "$WIFI_PASS")'|" "$DEST"; fi
+          if [[ "$TARGET" != *switch* && "$ENABLE_IPTV" == "true" ]]; then
+            cp ../99-iptv package/base-files/files/etc/uci-defaults/99-iptv
+            chmod +x package/base-files/files/etc/uci-defaults/99-iptv
+          fi
+
+      # ---------- 7. 下载依赖包 ----------
+      - name: 下载依赖包
+        working-directory: openwrt
+        run: make download -j$(nproc) || true
+
+      # ---------- 8. 编译 ----------
+      - name: 编译固件
+        working-directory: openwrt
+        run: |
+          VER="${FW_VERSION:-25.12.6}"
+          make VERSION_DIST=mowrt VERSION_NUMBER="$VER" VERSION_REPO="https://mirrors.ustc.edu.cn/openwrt/releases/$VER" -j$(nproc) \
+            || make VERSION_DIST=mowrt VERSION_NUMBER="$VER" VERSION_REPO="https://mirrors.ustc.edu.cn/openwrt/releases/$VER" -j1 V=s
+
+      # ---------- 9. 上传产物 ----------
+      - name: 上传固件
+        uses: actions/upload-artifact@v7
+        with:
+          name: mowrt-${{ env.FW_VERSION }}-${{ github.event.inputs.target }}
+          path: openwrt/bin/targets/*/*/*
+          retention-days: 30
