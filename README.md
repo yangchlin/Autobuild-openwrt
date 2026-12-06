@@ -5,7 +5,7 @@
 
 **中文界面**：配置里用 `CONFIG_LUCI_LANG_zh_Hans=y`（总开关，所有已装 app 的中文翻译默认开启）+ 各 `luci-i18n-*-zh-cn` 包，编译时若 `defconfig` 丢了中文包会自动补回。
 
-**源码**：`x86_64` 用官方 [openwrt/openwrt](https://github.com/openwrt/openwrt) `v25.12.6`；**MTK 设备（CR660X / Newifi_D2）用 [Heleguo/immortalwrt](https://github.com/Heleguo/immortalwrt) `openwrt-25.12`**（含 MTK 闭源 WiFi 驱动）。CR660X 可勾选 `mtk_wifi` 启用 MTK 闭源 MT7915 驱动，替换开源的 `kmod-mt7915e`。
+**源码**：`x86_64` 用官方 [openwrt/openwrt](https://github.com/openwrt/openwrt) `v25.12.6`；**MTK 设备（CR660X / Newifi_D2）用 [Heleguo/immortalwrt](https://github.com/Heleguo/immortalwrt) `openwrt-25.12`**（含 MTK 闭源 WiFi 驱动）。CR660X 可勾选 `mtk_wifi` 启用 MTK 闭源 MT7915 驱动，替换开源的 `kmod-mt7915e`；勾选后 WiFi 名称/密码会写入 MTK 的 `/etc/wireless/mediatek/mt7915.dbdc.b0/b1.dat`，AP 接口由 hotplug 自动加入 `br-lan`，界面做中文化。
 
 ## 支持设备
 
