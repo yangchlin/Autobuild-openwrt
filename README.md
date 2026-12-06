@@ -81,12 +81,13 @@ x86_64 勾选 RustDesk 时，构建会自动下载 `hbbs`/`hbbr` 放进镜像；
 
 ## 目录说明
 
-- `.github/workflows/Build.yml` — 唯一编译工作流；
+- `.github/workflows/Build-x86_64.yml` — **x86_64 架构**（纯交换机 / 路由器 / 旁路由，官方 openwrt 源）；
+- `.github/workflows/Build-ramips.yml` — **MT7621 架构**（CR660X / Newifi_D2，Heleguo 源，含 MTK 闭源 WiFi 选项）；
 - `*-switch.config` — 纯交换机配置；
 - `*.config` — 路由器配置；
 - `*-bypass.config` — 旁路由配置；
 - `99-switch` / `99-router` / `99-bypass` — 三类固件的首次开机默认配置脚本；
 - `99-iptv` — 路由器/旁路由的可选 IPTV 组播 + IGMP 默认配置（构建时勾选 `iptv` 才写入；改 `IPTV_IFACE` 启用 igmpproxy 转发）；
-- `files/banner` / `files/apk-cheatsheet.sh` / `files/00-passwordless-root.sh` — 自定义 SSH 登录 banner（mowrt）、中文 apk 提示与 root 密码警告；`files/openwrt_release` / `files/os-release` — 发行版名 mowrt；`files/zzz-mowrt-menu.json` — 纯交换机隐藏「网络 → 路由」菜单；`files/mtk-zh.py` — 汉化 MTK 闭源 WiFi 界面；`files/20-mtk-wifi-bridge` — 把 MTK WiFi 的 AP 接口自动加入 `br-lan`。
+- `files/banner` / `files/apk-cheatsheet.sh` / `files/00-passwordless-root.sh` — 自定义 SSH 登录 banner（mowrt）、中文 apk 提示与 root 密码警告；`files/openwrt_release` / `files/os-release` — 发行版名 mowrt；`files/zzz-mowrt-menu.json` — 纯交换机隐藏「路由 / DHCP / DNS / 防火墙」菜单；`files/mtk-zh.py` — 汉化 MTK 闭源 WiFi 界面；`files/20-mtk-wifi-bridge` — 把 MTK WiFi 的 AP 接口自动加入 `br-lan`。
 
 > rtp2httpd 固定为 **v3.17.2**（feed 锁在 `v3.17.2` 标签 + `Makefile.versioned`），保证 `luci-app-rtp2httpd` 与二进制版本一致。
