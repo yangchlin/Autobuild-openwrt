@@ -55,6 +55,11 @@ on:
         required: false
         type: boolean
         default: false
+      kms:
+        description: '编译 KMS 服务器（vlmcsd + luci-app-vlmcsd，用于 Windows/Office 激活）'
+        required: false
+        type: boolean
+        default: false
       ipaddr:
         description: '管理 IP（可选，如 192.168.6.5；留空用默认：交换机 192.168.6.5 / 路由与旁路由 192.168.6.2）'
         required: false
@@ -86,6 +91,7 @@ env:
   FRP_ROLE: ${{ github.event.inputs.frp }}
   CR660X_MODEL: ${{ github.event.inputs.cr660x_model }}
   ENABLE_MTK_WIFI: ${{ github.event.inputs.mtk_wifi }}
+  ENABLE_KMS: ${{ github.event.inputs.kms }}
   IPADDR: ${{ github.event.inputs.ipaddr }}
   GWADDR: ${{ github.event.inputs.gateway }}
   WIFI_SSID_2G: ${{ github.event.inputs.wifi_ssid_2g }}
@@ -163,6 +169,13 @@ jobs:
           ./scripts/feeds install -p luci luci-theme-vantage
           ./scripts/feeds install -p luci luci-app-vantage
           ./scripts/feeds install -p luci luci-app-autoreboot
+          # KMS 服务器（vlmcsd + luci-app-vlmcsd，第三方）
+          if [ "$ENABLE_KMS" = "true" ]; then
+            git clone --depth 1 https://github.com/JieErJingFu/openwrt-vlmcsd.git package/vlmcsd
+            git clone --depth 1 https://github.com/openwrt-develop/luci-app-vlmcsd.git feeds/luci/applications/luci-app-vlmcsd
+            ./scripts/feeds update -i
+            ./scripts/feeds install -p luci luci-app-vlmcsd
+          fi
 
       # ---------- 4.5 自定义 banner / 发行版名 ----------
       - name: 自定义 SSH 登录 banner、发行版名与中文提示
@@ -228,6 +241,12 @@ jobs:
             echo 'CONFIG_PACKAGE_rtp2httpd=y' >> .config
             echo 'CONFIG_PACKAGE_luci-app-rtp2httpd=y' >> .config
             echo 'CONFIG_PACKAGE_igmpproxy=y' >> .config
+          fi
+
+          # KMS 服务器（可选）
+          if [ "$ENABLE_KMS" = "true" ]; then
+            echo 'CONFIG_PACKAGE_vlmcsd=y' >> .config
+            echo 'CONFIG_PACKAGE_luci-app-vlmcsd=y' >> .config
           fi
 
           # 修复 weechat 循环依赖，避免 defconfig 丢配置

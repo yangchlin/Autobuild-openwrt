@@ -43,6 +43,11 @@ on:
         required: false
         type: boolean
         default: false
+      kms:
+        description: '编译 KMS 服务器（vlmcsd + luci-app-vlmcsd，用于 Windows/Office 激活）'
+        required: false
+        type: boolean
+        default: false
       ipaddr:
         description: '管理 IP（可选，如 192.168.6.5；留空用默认：交换机 192.168.6.5 / 路由与旁路由 192.168.6.2）'
         required: false
@@ -61,6 +66,7 @@ env:
   ENABLE_IPTV: ${{ github.event.inputs.iptv }}
   FRP_ROLE: ${{ github.event.inputs.frp }}
   ENABLE_RUSTDESK: ${{ github.event.inputs.rustdesk }}
+  ENABLE_KMS: ${{ github.event.inputs.kms }}
   IPADDR: ${{ github.event.inputs.ipaddr }}
   GWADDR: ${{ github.event.inputs.gateway }}
   FW_VERSION: ${{ github.event.inputs.version }}
@@ -132,6 +138,13 @@ jobs:
           ./scripts/feeds install -p luci luci-theme-vantage
           ./scripts/feeds install -p luci luci-app-vantage
           ./scripts/feeds install -p luci luci-app-autoreboot
+          # KMS 服务器（vlmcsd + luci-app-vlmcsd，第三方）
+          if [ "$ENABLE_KMS" = "true" ]; then
+            git clone --depth 1 https://github.com/JieErJingFu/openwrt-vlmcsd.git package/vlmcsd
+            git clone --depth 1 https://github.com/openwrt-develop/luci-app-vlmcsd.git feeds/luci/applications/luci-app-vlmcsd
+            ./scripts/feeds update -i
+            ./scripts/feeds install -p luci luci-app-vlmcsd
+          fi
 
       # ---------- 4.5 自定义 banner / 发行版名 ----------
       - name: 自定义 SSH 登录 banner、发行版名与中文提示
@@ -148,24 +161,21 @@ jobs:
         run: |
           [ "$ENABLE_RUSTDESK" = "true" ] || { echo "未勾选 RustDesk，跳过"; exit 0; }
           V=1.1.16
-          BASE="https://github.com/rustdesk/rustdesk-server/releases/download/${V}"
-          mkdir -p /tmp/rd
-          for b in hbbs hbbr; do
-            DEB="rustdesk-server-${b}_${V}_amd64.deb"
-            if curl -fsSL -o "/tmp/rd/${b}.deb" "${BASE}/${DEB}"; then
-              mkdir -p "/tmp/rd/${b}"
-              ( cd "/tmp/rd/${b}" && ar x "../${b}.deb" && tar xf data.tar.* \
-                  && find . -name "${b}" -type f -exec cp -f {} /tmp/rd/ \; ) \
-                || echo "!! 解包 ${DEB} 失败"
-            else
-              echo "!! 没有 ${DEB}，跳过 ${b}"
-            fi
-          done
+          URL="https://github.com/rustdesk/rustdesk-server/releases/download/${V}/rustdesk-server-linux-amd64.zip"
+          rm -rf /tmp/rd /tmp/rd.zip && mkdir -p /tmp/rd
+          if ! curl -fsSL -o /tmp/rd.zip "$URL"; then
+            echo "!! 下载失败：$URL"; exit 0
+          fi
+          unzip -o /tmp/rd.zip -d /tmp/rd >/dev/null
           mkdir -p package/base-files/files/usr/bin
           for b in hbbs hbbr; do
-            if [ -f "/tmp/rd/${b}" ]; then
-              cp -f "/tmp/rd/${b}" package/base-files/files/usr/bin/
-              chmod +x "package/base-files/files/usr/bin/${b}"
+            f="$(find /tmp/rd -type f -name "$b" | head -n1)"
+            if [ -n "$f" ]; then
+              cp -f "$f" "package/base-files/files/usr/bin/$b"
+              chmod +x "package/base-files/files/usr/bin/$b"
+              echo "已加入 $b（$f）"
+            else
+              echo "!! 未找到 $b"
             fi
           done
           ls -l package/base-files/files/usr/bin/ 2>/dev/null || true
@@ -196,6 +206,12 @@ jobs:
             echo 'CONFIG_PACKAGE_rtp2httpd=y' >> .config
             echo 'CONFIG_PACKAGE_luci-app-rtp2httpd=y' >> .config
             echo 'CONFIG_PACKAGE_igmpproxy=y' >> .config
+          fi
+
+          # KMS 服务器（可选）
+          if [ "$ENABLE_KMS" = "true" ]; then
+            echo 'CONFIG_PACKAGE_vlmcsd=y' >> .config
+            echo 'CONFIG_PACKAGE_luci-app-vlmcsd=y' >> .config
           fi
 
           # 修复 weechat 循环依赖，避免 defconfig 丢配置
