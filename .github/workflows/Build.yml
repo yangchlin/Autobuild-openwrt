@@ -242,6 +242,19 @@ jobs:
           chmod +x openwrt/package/base-files/files/etc/hotplug.d/net/20-mtk-wifi-bridge
           echo "已加入 MTK WiFi 自动桥接脚本"
 
+          # 3) WiFi 名称 / 密码（MTK 驱动读 /etc/wireless/mediatek/mt7915.dbdc.b0/b1.dat）
+          S2G="${WIFI_SSID_2G:-MyHome}"
+          S5G="${WIFI_SSID_5G:-MyHome-5G}"
+          PASS="${WIFI_PASS:-1234567890}"
+          D2=openwrt/package/mtk/wifi-profile/files/mt7915
+          if [ -d "$D2" ]; then
+            sed -i "s|^SSID=.*|SSID=${S2G}|; s|^WPAPSK=.*|WPAPSK=${PASS}|" "$D2/mt7915.dbdc.b0.dat"
+            sed -i "s|^SSID=.*|SSID=${S5G}|; s|^WPAPSK=.*|WPAPSK=${PASS}|" "$D2/mt7915.dbdc.b1.dat"
+            echo "已写入 MTK WiFi：2.4G=${S2G} 5G=${S5G}"
+          else
+            echo "未找到 $D2，跳过 WiFi 名称/密码"
+          fi
+
       # ---------- 5. 载入配置 + defconfig 补全 ----------
       - name: 载入配置并 defconfig 补全
         working-directory: openwrt
