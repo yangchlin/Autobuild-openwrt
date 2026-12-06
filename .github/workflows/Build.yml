@@ -248,16 +248,11 @@ jobs:
           PASS="${WIFI_PASS:-1234567890}"
           D2=openwrt/package/mtk/wifi-profile/files/mt7915
           if [ -d "$D2" ]; then
-            sed -i "s|^SSID=.*|SSID=${S2G}|; s|^WPAPSK=.*|WPAPSK=${PASS}|" "$D2/mt7915.dbdc.b0.dat"
-            sed -i "s|^SSID=.*|SSID=${S5G}|; s|^WPAPSK=.*|WPAPSK=${PASS}|" "$D2/mt7915.dbdc.b1.dat"
+            sed -i "s|^SSID=.*|SSID=${S2G}|; s|^SSID1=.*|SSID1=${S2G}|; s|^WPAPSK=.*|WPAPSK=${PASS}|; s|^WPAPSK1=.*|WPAPSK1=${PASS}|" "$D2/mt7915.dbdc.b0.dat"
+            sed -i "s|^SSID=.*|SSID=${S5G}|; s|^SSID1=.*|SSID1=${S5G}|; s|^WPAPSK=.*|WPAPSK=${PASS}|; s|^WPAPSK1=.*|WPAPSK1=${PASS}|" "$D2/mt7915.dbdc.b1.dat"
+            # 注意：.dat 由 wifi-profile 包自己 INSTALL_BIN 到 /etc/wireless/，
+            # 这里不要再通过 base-files 拷一份，否则会 file conflict（trying to overwrite）
             echo "已写入 MTK WiFi：2.4G=${S2G} 5G=${S5G}"
-
-            # wifi-profile 的 install 里 CONFIG_first_card_name 的判断写法有误，.dat 可能没装进固件；
-            # 这里通过 base-files 兜底安装到 /etc/wireless/
-            mkdir -p openwrt/package/base-files/files/etc/wireless/mediatek
-            cp "$D2/l1profile.dat" openwrt/package/base-files/files/etc/wireless/l1profile.dat
-            cp "$D2"/mt7915*.dat "$D2"/wifi_cert.*.dat "$D2"/map_mt7915*.dat openwrt/package/base-files/files/etc/wireless/mediatek/ 2>/dev/null || true
-            echo "已把 MTK 无线配置写入 base-files（/etc/wireless/）"
           else
             echo "未找到 $D2，跳过 WiFi 名称/密码"
           fi
