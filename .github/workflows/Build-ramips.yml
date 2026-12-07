@@ -85,6 +85,10 @@ on:
         required: false
         type: string
         default: '25.12.6'
+      packages:
+        description: '额外插件（空格分隔，只填官方 feed 里的包名，如 luci-app-ttyd luci-app-upnp；第三方插件需改工作流）'
+        required: false
+        type: string
 
 env:
   ENABLE_IPTV: ${{ github.event.inputs.iptv }}
@@ -98,6 +102,7 @@ env:
   WIFI_SSID_5G: ${{ github.event.inputs.wifi_ssid_5g }}
   WIFI_PASS: ${{ github.event.inputs.wifi_pass }}
   FW_VERSION: ${{ github.event.inputs.version }}
+  EXTRA_PACKAGES: ${{ github.event.inputs.packages }}
   TZ: Asia/Shanghai
 
 jobs:
@@ -252,6 +257,11 @@ jobs:
             echo 'CONFIG_PACKAGE_vlmcsd=y' >> .config
             echo 'CONFIG_PACKAGE_luci-app-vlmcsd=y' >> .config
           fi
+
+          # 额外插件（官方 feed 里的包名，空格分隔）
+          for p in $EXTRA_PACKAGES; do
+            echo "CONFIG_PACKAGE_${p}=y" >> .config
+          done
 
           # 修复 weechat 循环依赖，避免 defconfig 丢配置
           rm -rf package/feeds/packages/weechat package/feeds/luci/luci-app-weechat 2>/dev/null || true
