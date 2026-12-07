@@ -94,6 +94,10 @@ x86_64 勾选 RustDesk 时，构建会自动下载 `hbbs`/`hbbr` 放进镜像；
 
 ## 插件清单与添加新插件
 
+> **完整插件清单（带作用说明 + 链接）：**
+> - x86_64（openwrt 官方源，107 个）→ [PLUGINS.md](PLUGINS.md)
+> - CR660X / Newifi_D2（immortalwrt 源，169 个）→ [PLUGINS-immortalwrt.md](PLUGINS-immortalwrt.md)
+
 ### 官方 feed 里的插件（直接用 `packages` 输入）
 
 运行工作流时在 **`packages`** 里填包名（空格分隔），例如：`luci-app-ttyd luci-app-upnp luci-app-ddns`。
