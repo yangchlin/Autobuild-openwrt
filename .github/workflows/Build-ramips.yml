@@ -172,6 +172,11 @@ jobs:
           # KMS 服务器（vlmcsd + luci-app-vlmcsd，第三方）
           if [ "$ENABLE_KMS" = "true" ]; then
             git clone --depth 1 https://github.com/JieErJingFu/openwrt-vlmcsd.git package/vlmcsd
+            # vlmcsd 的 PKG_VERSION=svn1113 不符合 apk 版本规范，改成数字版本；
+            # 源码包名与解压目录保持 svn1113，避免下载/编译目录对不上
+            sed -i 's|^PKG_VERSION:=svn1113|PKG_VERSION:=1113|' package/vlmcsd/Makefile
+            sed -i 's|^PKG_SOURCE:=.*|PKG_SOURCE:=svn1113.tar.gz|' package/vlmcsd/Makefile
+            sed -i 's|^PKG_BUILD_DIR:=.*|PKG_BUILD_DIR:=$(BUILD_DIR)/vlmcsd-svn1113|' package/vlmcsd/Makefile
             git clone --depth 1 https://github.com/openwrt-develop/luci-app-vlmcsd.git feeds/luci/applications/luci-app-vlmcsd
             ./scripts/feeds update -i
             ./scripts/feeds install -p luci luci-app-vlmcsd
