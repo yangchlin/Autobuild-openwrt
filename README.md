@@ -91,3 +91,54 @@ x86_64 勾选 RustDesk 时，构建会自动下载 `hbbs`/`hbbr` 放进镜像；
 - `files/banner` / `files/apk-cheatsheet.sh` / `files/00-passwordless-root.sh` — 自定义 SSH 登录 banner（mowrt）、中文 apk 提示与 root 密码警告；`files/openwrt_release` / `files/os-release` — 发行版名 mowrt；`files/zzz-mowrt-menu.json` — 纯交换机隐藏「路由 / DHCP / DNS / 防火墙」菜单；`files/mtk-zh.py` — 汉化 MTK 闭源 WiFi 界面；`files/20-mtk-wifi-bridge` — 把 MTK WiFi 的 AP 接口自动加入 `br-lan`。
 
 > rtp2httpd 固定为 **v3.17.2**（feed 锁在 `v3.17.2` 标签 + `Makefile.versioned`），保证 `luci-app-rtp2httpd` 与二进制版本一致。
+
+## 插件清单与添加新插件
+
+### 官方 feed 里的插件（直接用 `packages` 输入）
+
+运行工作流时在 **`packages`** 里填包名（空格分隔），例如：`luci-app-ttyd luci-app-upnp luci-app-ddns`。
+
+常用插件：
+
+| 插件 | 作用 |
+| --- | --- |
+| `luci-app-ttyd` | Web 终端 |
+| `luci-app-upnp` | UPnP 端口映射 |
+| `luci-app-ddns` | 动态 DNS |
+| `luci-app-wol` | 网络唤醒 |
+| `luci-app-sqm` | QoS 智能队列 |
+| `luci-app-nlbwmon` | 带宽监控 |
+| `luci-app-arpbind` | ARP 绑定 |
+| `luci-app-openvpn` / `luci-app-wireguard` | VPN |
+| `luci-app-statistics` | 统计图表 |
+| `luci-app-samba4` | SMB 共享 |
+| `luci-app-diskman` | 磁盘管理 |
+| `luci-app-hd-idle` | 硬盘休眠 |
+| `luci-app-minidlna` | DLNA 媒体服务器 |
+| `luci-app-transmission` / `luci-app-qbittorrent` | BT 下载 |
+
+### 第三方插件（需要 git）
+
+官方 feed 没有的插件，要在工作流里加 `git clone`。以 `luci-app-xxx` 为例，三步：
+
+1. **克隆到 `feeds/luci/applications/`**（LuCI 应用）或 `package/xxx`（独立包）：
+   ```sh
+   git clone --depth 1 https://github.com/作者/仓库.git feeds/luci/applications/luci-app-xxx
+   ./scripts/feeds update -i
+   ./scripts/feeds install -p luci luci-app-xxx
+   ```
+2. **配置启用**（在 step 5 加）：
+   ```sh
+   echo 'CONFIG_PACKAGE_luci-app-xxx=y' >> .config
+   ```
+3. **重编**即可。
+
+### 已有的第三方插件
+
+| 插件 | 来源 | 触发方式 |
+| --- | --- | --- |
+| `luci-app-autoreboot` | sbwml/openwrt_pkgs | 默认带 |
+| `luci-theme-7dollar` / `carbon` / `vantage` | 各自仓库 | 默认带 |
+| `luci-app-vantage` | lawzhougc | 默认带 |
+| `rtp2httpd` + `luci-app-rtp2httpd` | stackia/rtp2httpd | 勾 `iptv` |
+| `vlmcsd` + `luci-app-vlmcsd` | yangchlin/Openwrt-vlmcsd | 勾 `kms` |
