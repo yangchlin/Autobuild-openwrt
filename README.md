@@ -112,7 +112,7 @@ x86_64 勾选 RustDesk 时，构建会自动下载 `hbbs`/`hbbr` 放进镜像；
 | `luci-app-openvpn` / `luci-app-wireguard` | VPN |
 | `luci-app-statistics` | 统计图表 |
 | `luci-app-samba4` | SMB 共享 |
-| `luci-app-diskman` | 磁盘管理 |
+| `luci-app-diskman` | 磁盘管理（**第三方**，工作流已自动 clone） |
 | `luci-app-hd-idle` | 硬盘休眠 |
 | `luci-app-minidlna` | DLNA 媒体服务器 |
 | `luci-app-transmission` / `luci-app-qbittorrent` | BT 下载 |
