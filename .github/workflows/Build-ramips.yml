@@ -169,18 +169,14 @@ jobs:
           ./scripts/feeds install -p luci luci-theme-vantage
           ./scripts/feeds install -p luci luci-app-vantage
           ./scripts/feeds install -p luci luci-app-autoreboot
-          # KMS 服务器（vlmcsd + luci-app-vlmcsd，第三方）
+          # KMS 服务器（vlmcsd 服务 + 自研 LuCI JS 页面，来自 yangchlin/openwrt-vlmcsd）
           if [ "$ENABLE_KMS" = "true" ]; then
-            git clone --depth 1 https://github.com/JieErJingFu/openwrt-vlmcsd.git package/vlmcsd
-            # vlmcsd 的 PKG_VERSION=svn1113 不符合 apk 版本规范，改成数字版本；
-            # 源码包名与解压目录保持 svn1113，避免下载/编译目录对不上
-            sed -i 's|^PKG_VERSION:=svn1113|PKG_VERSION:=1113|' package/vlmcsd/Makefile
-            sed -i 's|^PKG_SOURCE:=.*|PKG_SOURCE:=svn1113.tar.gz|' package/vlmcsd/Makefile
-            sed -i 's|^PKG_BUILD_DIR:=.*|PKG_BUILD_DIR:=$(BUILD_DIR)/vlmcsd-svn1113|' package/vlmcsd/Makefile
-            # vlmcsd 包只装二进制；/etc/vlmcsd.ini 和 init 由 luci-app-vlmcsd 提供，避免文件冲突
-            sed -i '/etc\/vlmcsd\.ini/d' package/vlmcsd/Makefile
-            sed -i '/init\.d\/vlmcsd/d' package/vlmcsd/Makefile
-            git clone --depth 1 https://github.com/openwrt-develop/luci-app-vlmcsd.git feeds/luci/applications/luci-app-vlmcsd
+            rm -rf /tmp/ovlmcsd
+            git clone --depth 1 https://github.com/yangchlin/Openwrt-vlmcsd.git /tmp/ovlmcsd
+            mkdir -p package/vlmcsd
+            cp /tmp/ovlmcsd/Makefile package/vlmcsd/Makefile
+            cp -r /tmp/ovlmcsd/files package/vlmcsd/ 2>/dev/null || true
+            cp -r /tmp/ovlmcsd/luci-app-vlmcsd feeds/luci/applications/
             ./scripts/feeds update -i
             ./scripts/feeds install -p luci luci-app-vlmcsd
           fi
