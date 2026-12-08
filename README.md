@@ -1,7 +1,7 @@
 # mowrt 25.12 固件（GitHub Actions 云编译）
 
 基于 GitHub Actions 一键编译 [OpenWrt 25.12.6](https://github.com/openwrt/openwrt) 并定制为 **mowrt** 固件。
-默认主题为 [Carbon](https://github.com/mrjoechen/luci-theme-carbon)，另预装 [7Dollar](https://github.com/itsmaiGe/luci-theme-7dollar)、[Vantage](https://github.com/lawzhougc/luci-theme-vantage) 主题（可在「系统 → 语言和界面」里切换），以及 Vantage 仪表盘 `luci-app-vantage`。提供「纯交换机」「路由器」「旁路由」三类配置。软件包源默认走[中科大镜像](https://mirrors.ustc.edu.cn/openwrt/releases/25.12.6)。
+默认主题为 [Carbon](https://github.com/mrjoechen/luci-theme-carbon)，另预装 [Vantage](https://github.com/lawzhougc/luci-theme-vantage) 主题（可在「系统 → 语言和界面」里切换），以及 Vantage 仪表盘 `luci-app-vantage`。提供「纯交换机」「路由器」「旁路由」三类配置。软件包源默认走[中科大镜像](https://mirrors.ustc.edu.cn/openwrt/releases/25.12.6)。
 
 **中文界面**：配置里用 `CONFIG_LUCI_LANG_zh_Hans=y`（总开关，所有已装 app 的中文翻译默认开启）+ 各 `luci-i18n-*-zh-cn` 包，编译时若 `defconfig` 丢了中文包会自动补回。
 
@@ -116,7 +116,7 @@ x86_64 勾选 RustDesk 时，构建会自动下载 `hbbs`/`hbbr` 放进镜像；
 | `luci-app-openvpn` / `luci-app-wireguard` | VPN |
 | `luci-app-statistics` | 统计图表 |
 | `luci-app-samba4` | SMB 共享 |
-| `luci-app-diskman` | 磁盘管理（**第三方**，工作流已自动 clone） |
+| `luci-app-diskman` | 磁盘管理（**第三方**，**仅 x86_64**，工作流已自动 clone） |
 | `luci-app-hd-idle` | 硬盘休眠 |
 | `luci-app-minidlna` | DLNA 媒体服务器 |
 | `luci-app-transmission` / `luci-app-qbittorrent` | BT 下载 |
@@ -142,7 +142,7 @@ x86_64 勾选 RustDesk 时，构建会自动下载 `hbbs`/`hbbr` 放进镜像；
 | 插件 | 来源 | 触发方式 |
 | --- | --- | --- |
 | `luci-app-autoreboot` | sbwml/openwrt_pkgs | 默认带 |
-| `luci-theme-7dollar` / `carbon` / `vantage` | 各自仓库 | 默认带 |
+| `luci-theme-carbon` / `vantage` | 各自仓库 | 默认带 |
 | `luci-app-vantage` | lawzhougc | 默认带 |
 | `rtp2httpd` + `luci-app-rtp2httpd` | stackia/rtp2httpd | 勾 `iptv` |
 | `vlmcsd` + `luci-app-vlmcsd` | yangchlin/Openwrt-vlmcsd | 勾 `kms` |
