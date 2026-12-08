@@ -1,7 +1,7 @@
 # ============================================================
 #  mowrt 25.12 固件 —— x86_64 架构（纯交换机 / 路由器 / 旁路由）
 #  源码：openwrt/openwrt v25.12.6
-#  主题：Carbon 默认（另含 7Dollar / Vantage）
+#  主题：Carbon 默认（另含 Vantage）
 #  交换机（x86_64-switch）：99-switch——网口全并 br-lan、无 WAN、关 DHCP、192.168.6.5
 #  路由器（x86_64）：99-router——保留 WAN/NAT/DHCP/PPPoE，管理 IP 192.168.6.2
 #  旁路由（x86_64-bypass）：99-bypass——无 WAN、网关/DNS 指向主路由、192.168.6.2
@@ -130,7 +130,6 @@ jobs:
           ./scripts/feeds update -a
           cp feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile
           ./scripts/feeds install -a
-          git clone --depth 1 https://github.com/itsmaiGe/luci-theme-7dollar.git feeds/luci/themes/luci-theme-7dollar
           git clone --depth 1 https://github.com/mrjoechen/luci-theme-carbon.git feeds/luci/themes/luci-theme-carbon
           git clone --depth 1 https://github.com/lawzhougc/luci-theme-vantage.git /tmp/luci-theme-vantage-src
           cp -r /tmp/luci-theme-vantage-src/luci-theme-vantage feeds/luci/themes/luci-theme-vantage
@@ -138,7 +137,6 @@ jobs:
           git clone --depth 1 https://github.com/sbwml/openwrt_pkgs.git /tmp/openwrt_pkgs
           cp -r /tmp/openwrt_pkgs/luci-app-autoreboot feeds/luci/applications/luci-app-autoreboot
           ./scripts/feeds update -i
-          ./scripts/feeds install -p luci luci-theme-7dollar
           ./scripts/feeds install -p luci luci-theme-carbon
           ./scripts/feeds install -p luci luci-theme-vantage
           ./scripts/feeds install -p luci luci-app-vantage
@@ -154,6 +152,8 @@ jobs:
             git clone --depth 1 https://github.com/yangchlin/Openwrt-vlmcsd.git /tmp/ovlmcsd
             mkdir -p package/vlmcsd
             cp /tmp/ovlmcsd/Makefile package/vlmcsd/Makefile
+            # 新版源码没有 config/vlmcsd.kmd，去掉安装它的那行
+            sed -i '/vlmcsd\.kmd/d' package/vlmcsd/Makefile
             cp -r /tmp/ovlmcsd/files package/vlmcsd/ 2>/dev/null || true
             cp -r /tmp/ovlmcsd/luci-app-vlmcsd feeds/luci/applications/
             ./scripts/feeds update -i
@@ -243,7 +243,7 @@ jobs:
 
           make defconfig
           echo "=== 主题确认 ==="
-          grep -E "CONFIG_PACKAGE_luci-theme-7dollar=y" .config || echo "!!! 未找到 7dollar 主题"
+          grep -E "CONFIG_PACKAGE_luci-theme-carbon=y" .config || echo "!!! 未找到 Carbon 主题"
           echo "=== 中文语言包确认 ==="
           if ! grep -q "CONFIG_PACKAGE_luci-i18n-base-zh-cn=y" .config; then
             echo "!!! defconfig 丢了中文语言包，强制补回"
