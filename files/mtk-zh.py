@@ -166,7 +166,7 @@ M = {
     "User Preferred Channel": "用户首选信道",
     "VHT BW Signaling": "VHT带宽信令",
     "VHT Short GI": "VHT短保护间隔",
-    "WDS Mode": "WDS 模式"
+    "WDS Mode": "WDS 模式",
     "Weighted Airtime Fairness": "加权无线传输公平性",
     "WEP for 8021X": "8021X 的 WEP",
     "WEP Key 1": "WEP 密钥 1",
