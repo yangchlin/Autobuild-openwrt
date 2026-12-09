@@ -40,5 +40,11 @@
 		"order": 45,
 		"action": { "type": "view", "path": "network/dns" },
 		"depends": { "fs": { "/nonexistent": "executable" } }
+	},
+	"admin/system/mounts": {
+		"title": "Mount Points",
+		"order": 50,
+		"action": { "type": "view", "path": "system/mounts" },
+		"depends": { "fs": { "/nonexistent": "executable" } }
 	}
 }
