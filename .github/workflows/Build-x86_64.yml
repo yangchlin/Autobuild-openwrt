@@ -244,6 +244,10 @@ jobs:
           make defconfig
           echo "=== 主题确认 ==="
           grep -E "CONFIG_PACKAGE_luci-theme-carbon=y" .config || echo "!!! 未找到 Carbon 主题"
+          echo "=== 插件本体确认 ==="
+          for p in luci-app-vantage luci-app-autoreboot luci-app-ddns luci-app-upnp luci-app-ttyd luci-app-nlbwmon; do
+            grep -q "^CONFIG_PACKAGE_${p}=y" .config && echo "  OK   ${p}" || echo "  MISS ${p}"
+          done
           echo "=== 中文语言包确认 ==="
           if ! grep -q "CONFIG_PACKAGE_luci-i18n-base-zh-cn=y" .config; then
             echo "!!! defconfig 丢了中文语言包，强制补回"

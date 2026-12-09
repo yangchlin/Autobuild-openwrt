@@ -160,9 +160,6 @@ jobs:
           echo 'src-git rtp2httpd https://github.com/stackia/rtp2httpd.git;v3.17.2' >> feeds.conf.default
           ./scripts/feeds update -a
           cp feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile
-          # immortalwrt luci feed 里的 luci-app-rtp2httpd 是旧 UI（图1），删掉它，
-          # 保留 stackia 源里的新版（图3），与 x86_64 一致
-          rm -rf feeds/luci/applications/luci-app-rtp2httpd
           ./scripts/feeds install -a
           git clone --depth 1 https://github.com/mrjoechen/luci-theme-carbon.git feeds/luci/themes/luci-theme-carbon
           git clone --depth 1 https://github.com/lawzhougc/luci-theme-vantage.git /tmp/luci-theme-vantage-src
@@ -171,6 +168,10 @@ jobs:
           git clone --depth 1 https://github.com/sbwml/openwrt_pkgs.git /tmp/openwrt_pkgs
           cp -r /tmp/openwrt_pkgs/luci-app-autoreboot feeds/luci/applications/luci-app-autoreboot
           ./scripts/feeds update -i
+          # immortalwrt luci feed 里的 luci-app-rtp2httpd 是旧 UI（图1），
+          # 必须在 feeds update -i 之后删，否则索引会把它重新拉回来；
+          # 删掉后用 stackia 源里的新版（图3），与 x86_64 一致
+          rm -rf feeds/luci/applications/luci-app-rtp2httpd package/feeds/luci/luci-app-rtp2httpd
           ./scripts/feeds install -p luci luci-theme-carbon
           ./scripts/feeds install -p luci luci-theme-vantage
           ./scripts/feeds install -p luci luci-app-vantage
@@ -302,6 +303,10 @@ jobs:
           make defconfig
           echo "=== 主题确认 ==="
           grep -E "CONFIG_PACKAGE_luci-theme-carbon=y" .config || echo "!!! 未找到 Carbon 主题"
+          echo "=== 插件本体确认 ==="
+          for p in luci-app-vantage luci-app-autoreboot luci-app-ddns luci-app-upnp luci-app-ttyd luci-app-nlbwmon; do
+            grep -q "^CONFIG_PACKAGE_${p}=y" .config && echo "  OK   ${p}" || echo "  MISS ${p}"
+          done
           echo "=== 中文语言包确认 ==="
           if ! grep -q "CONFIG_PACKAGE_luci-i18n-base-zh-cn=y" .config; then
             echo "!!! defconfig 丢了中文语言包，强制补回"
