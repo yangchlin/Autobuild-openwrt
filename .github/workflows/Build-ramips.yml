@@ -113,7 +113,7 @@ jobs:
             *) echo "未知目标，请检查选项"; exit 1 ;;
           esac
           echo "REAL_TARGET=$REAL_TARGET" >> $GITHUB_ENV
-          echo "REPO_URL=https://github.com/Heleguo/immortalwrt" >> $GITHUB_ENV
+          echo "REPO_URL=https://github.com/yangchlin/immortalwrt" >> $GITHUB_ENV
           echo "REPO_BRANCH=openwrt-25.12" >> $GITHUB_ENV
           echo "解析结果：$REAL_TARGET"
 
