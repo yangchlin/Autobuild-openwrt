@@ -1,4 +1,4 @@
-# immortalwrt LuCI 插件清单（Heleguo/immortalwrt，openwrt-25.12）
+# immortalwrt LuCI 插件清单（yangchlin/immortalwrt，openwrt-25.12）
 
 > 来源：<https://github.com/immortalwrt/luci/tree/openwrt-25.12/applications>
 > 共 **169** 个 `luci-app-*`（比 openwrt 官方 107 个多 62 个）。
@@ -231,5 +231,5 @@
 
 2. 工作流会自动 `CONFIG_PACKAGE_<名字>=y`，编译进固件。
 
-> 注意：CR660X/Newifi 用的是 `Heleguo/immortalwrt`，上表插件都在它的 `immortalwrt/luci` feed 里，可直接启用；
+> 注意：CR660X/Newifi 用的是 `yangchlin/immortalwrt`，上表插件都在它的 `immortalwrt/luci` feed 里，可直接启用；
 > x86_64 用的是 openwrt 官方源，只有其中 107 个（见 `PLUGINS.md`）。
