@@ -1,7 +1,7 @@
 # ============================================================
 #  mowrt 25.12 固件 —— x86_64 架构（纯交换机 / 路由器 / 旁路由 三模式同时编译）
 #  源码：openwrt/openwrt v25.12.6
-#  主题：Carbon 默认（另含 7Dollar / Vantage）
+#  主题：Carbon 默认（另含 Vantage）
 #  交换机（x86_64-switch）：99-switch——网口全并 br-lan、无 WAN、关 DHCP、192.168.6.5
 #  路由器（x86_64）：99-router——保留 WAN/NAT/DHCP/PPPoE，管理 IP 192.168.6.2
 #  旁路由（x86_64-bypass）：99-bypass——无 WAN、网关/DNS 指向主路由、192.168.6.2
@@ -128,7 +128,6 @@ jobs:
           ./scripts/feeds update -a
           cp feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile
           ./scripts/feeds install -a
-          git clone --depth 1 https://github.com/itsmaiGe/luci-theme-7dollar.git feeds/luci/themes/luci-theme-7dollar
           git clone --depth 1 https://github.com/mrjoechen/luci-theme-carbon.git feeds/luci/themes/luci-theme-carbon
           git clone --depth 1 https://github.com/lawzhougc/luci-theme-vantage.git /tmp/luci-theme-vantage-src
           cp -r /tmp/luci-theme-vantage-src/luci-theme-vantage feeds/luci/themes/luci-theme-vantage
@@ -148,7 +147,6 @@ jobs:
             cp -r /tmp/vlmcsd-src/luci-app-vlmcsd feeds/luci/applications/luci-app-vlmcsd
           fi
           ./scripts/feeds update -i
-          ./scripts/feeds install -p luci luci-theme-7dollar
           ./scripts/feeds install -p luci luci-theme-carbon
           ./scripts/feeds install -p luci luci-theme-vantage
           ./scripts/feeds install -p luci luci-app-vantage
@@ -252,8 +250,8 @@ jobs:
           sed -i '/^CONFIG_GCC_VERSION=/d; /^CONFIG_GCC_USE_VERSION=/d; /^CONFIG_BINUTILS_VERSION=/d' .config
 
           make defconfig
-          echo "=== 主题确认（应命中 luci-theme-7dollar=y）==="
-          grep -E "CONFIG_PACKAGE_luci-theme-7dollar=y" .config || echo "!!! 未找到 7dollar 主题"
+          echo "=== 主题确认（应命中 luci-theme-carbon=y）==="
+          grep -E "CONFIG_PACKAGE_luci-theme-carbon=y" .config || echo "!!! 未找到 carbon 主题"
           echo "=== 中文语言包确认（应命中 luci-i18n-base-zh-cn=y）==="
           if ! grep -q "CONFIG_PACKAGE_luci-i18n-base-zh-cn=y" .config; then
             echo "!!! defconfig 丢了中文语言包，强制补回"

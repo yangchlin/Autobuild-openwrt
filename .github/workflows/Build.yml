@@ -1,7 +1,7 @@
 # ============================================================
 #  mowrt 25.12 固件（基于 OpenWrt）—— 单一工作流（x86_64 / CR660X / Newifi_D2）
 #  源码：x86_64 → openwrt/openwrt v25.12.6；CR660X / Newifi_D2 → yangchlin/immortalwrt openwrt-25.12
-#  主题：Carbon 默认（另含 7Dollar / Vantage）
+#  主题：Carbon 默认（另含 Vantage）
 #  交换机（*-switch）：99-switch——网口全并 br-lan、无 WAN、关 DHCP、192.168.6.5
 #  路由器（*.config）：99-router——保留 WAN/NAT/DHCP/PPPoE，管理 IP 192.168.6.2
 #  旁路由（*-bypass）：99-bypass——无 WAN、网关/DNS 指向主路由、192.168.6.2
@@ -59,11 +59,6 @@ on:
           - CR6606
           - CR6608
           - CR6609
-      mtk_wifi:
-        description: '使用 MTK 闭源 WiFi 驱动（仅 CR660X 的 MT7915；替换开源 mt7915e，WiFi 自动进 br-lan）'
-        required: false
-        type: boolean
-        default: false
       packages:
         description: '追加源码自带插件（空格分隔，如 luci-app-ttyd luci-app-ddns；见 PLUGINS.md / PLUGINS-immortalwrt.md）'
         required: false
@@ -101,7 +96,6 @@ env:
   ENABLE_RUSTDESK: ${{ github.event.inputs.rustdesk }}
   ENABLE_KMS: ${{ github.event.inputs.kms }}
   CR660X_MODEL: ${{ github.event.inputs.cr660x_model }}
-  ENABLE_MTK_WIFI: ${{ github.event.inputs.mtk_wifi }}
   PACKAGES: ${{ github.event.inputs.packages }}
   IPADDR: ${{ github.event.inputs.ipaddr }}
   GWADDR: ${{ github.event.inputs.gateway }}
@@ -182,7 +176,6 @@ jobs:
               ;;
           esac
           ./scripts/feeds install -a
-          git clone --depth 1 https://github.com/itsmaiGe/luci-theme-7dollar.git feeds/luci/themes/luci-theme-7dollar
           git clone --depth 1 https://github.com/mrjoechen/luci-theme-carbon.git feeds/luci/themes/luci-theme-carbon
           git clone --depth 1 https://github.com/lawzhougc/luci-theme-vantage.git /tmp/luci-theme-vantage-src
           cp -r /tmp/luci-theme-vantage-src/luci-theme-vantage feeds/luci/themes/luci-theme-vantage
@@ -204,7 +197,6 @@ jobs:
             fi
           fi
           ./scripts/feeds update -i
-          ./scripts/feeds install -p luci luci-theme-7dollar
           ./scripts/feeds install -p luci luci-theme-carbon
           ./scripts/feeds install -p luci luci-theme-vantage
           ./scripts/feeds install -p luci luci-app-vantage
@@ -262,7 +254,6 @@ jobs:
       # ---------- 4.7 MTK WiFi 适配（自动桥接 br-lan + SSID；已去掉界面汉化）----------
       - name: MTK WiFi 适配（自动桥接 br-lan + SSID）
         run: |
-          [ "$ENABLE_MTK_WIFI" = "true" ] || { echo "未启用 MTK 驱动，跳过"; exit 0; }
           case "$REAL_TARGET" in CR660X*) ;; *) echo "非 CR660X，跳过"; exit 0 ;; esac
 
           # WiFi 接口自动加入 br-lan
@@ -348,8 +339,8 @@ jobs:
               ;;
           esac
 
-          # MTK 闭源 WiFi 驱动（可选，仅 CR660X）：整套替换开源 WiFi 栈
-          if [[ "$REAL_TARGET" == CR660X* && "$ENABLE_MTK_WIFI" == "true" ]]; then
+          # MTK 闭源 WiFi 驱动（仅 CR660X）：固定使用闭源，整套替换开源 WiFi 栈
+          if [[ "$REAL_TARGET" == CR660X* ]]; then
             for p in kmod-mt7915e kmod-mt7915-firmware wpad-basic-mbedtls iw iwinfo libiwinfo-lua wifi-scripts; do
               sed -i "s|^CONFIG_PACKAGE_${p}=y|# CONFIG_PACKAGE_${p} is not set|" .config
             done
@@ -363,8 +354,8 @@ jobs:
           sed -i '/^CONFIG_GCC_VERSION=/d; /^CONFIG_GCC_USE_VERSION=/d; /^CONFIG_BINUTILS_VERSION=/d' .config
 
           make defconfig
-          echo "=== 主题确认（应命中 luci-theme-7dollar=y）==="
-          grep -E "CONFIG_PACKAGE_luci-theme-7dollar=y" .config || echo "!!! 未找到 7dollar 主题"
+          echo "=== 主题确认（应命中 luci-theme-carbon=y）==="
+          grep -E "CONFIG_PACKAGE_luci-theme-carbon=y" .config || echo "!!! 未找到 carbon 主题"
           echo "=== 中文语言包确认（应命中 luci-i18n-base-zh-cn=y）==="
           if ! grep -q "CONFIG_PACKAGE_luci-i18n-base-zh-cn=y" .config; then
             echo "!!! defconfig 丢了中文语言包，强制补回"
