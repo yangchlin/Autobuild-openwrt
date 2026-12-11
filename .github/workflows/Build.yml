@@ -214,6 +214,7 @@ jobs:
           cp files/banner openwrt/package/base-files/files/etc/banner
           cp files/apk-cheatsheet.sh openwrt/package/base-files/files/etc/profile.d/apk-cheatsheet.sh
           cp files/00-passwordless-root.sh openwrt/package/base-files/files/etc/profile.d/00-passwordless-root.sh
+          cp files/30-sysinfo.sh openwrt/package/base-files/files/etc/profile.d/30-sysinfo.sh
           cp files/openwrt_release openwrt/package/base-files/files/etc/openwrt_release
           cp files/os-release openwrt/package/base-files/files/etc/os-release
 
