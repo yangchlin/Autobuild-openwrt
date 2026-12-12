@@ -445,3 +445,11 @@ jobs:
           name: mowrt-${{ env.FW_VERSION }}-${{ env.DEVICE }}-${{ matrix.mode }}
           path: openwrt/bin/targets/*/*/*
           retention-days: 30
+
+      - name: 上传 luci 安装包（单独）
+        uses: actions/upload-artifact@v7
+        with:
+          name: mowrt-${{ env.FW_VERSION }}-${{ env.DEVICE }}-${{ matrix.mode }}-luci
+          path: openwrt/bin/packages/**/luci-*
+          if-no-files-found: warn
+          retention-days: 30
