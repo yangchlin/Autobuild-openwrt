@@ -64,7 +64,7 @@ on:
         required: false
         type: string
       ipaddr:
-        description: '管理 IP（可选，如 192.168.6.5；留空用默认：交换机 192.168.6.5 / 路由与旁路由 192.168.6.2）'
+        description: '路由器管理 IP（可选，如 192.168.6.1）；填了后 旁路由=x.x.x.249、交换机=x.x.x.248、路由=该 IP；留空用默认（交换机 .5 / 路由与旁路由 .2）'
         required: false
         type: string
       gateway:
@@ -390,17 +390,19 @@ jobs:
           fi
           # 自定义管理 IP / 网关（用户填写时生效；网关留空则按 IP 推导同网段 .1）
           IP="${IPADDR%%/*}"
+          BASE="$(echo "$IP" | cut -d. -f1-3)"
           GW="$GWADDR"
           if [ -n "$IP" ] && [ -z "$GW" ]; then
-            GW="$(echo "$IP" | cut -d. -f1-3).1"
+            GW="${BASE}.1"
           fi
+          # 填了 ipaddr（视为路由器/网关 IP，如 x.x.x.1）后：路由=填的 IP、旁路由=.249、交换机=.248
           case "$TARGET" in
             *switch*)
-              if [ -n "$IP" ]; then sed -i "s|192\.168\.6\.5/24|${IP}/24|" package/base-files/files/etc/uci-defaults/99-switch; fi
+              if [ -n "$IP" ]; then sed -i "s|192\.168\.6\.5/24|${BASE}.248/24|" package/base-files/files/etc/uci-defaults/99-switch; fi
               if [ -n "$GW" ]; then sed -i "s|GATEWAY='192\.168\.6\.1'|GATEWAY='${GW}'|" package/base-files/files/etc/uci-defaults/99-switch; fi
               ;;
             *bypass*)
-              if [ -n "$IP" ]; then sed -i "s|192\.168\.6\.2/24|${IP}/24|" package/base-files/files/etc/uci-defaults/99-bypass; fi
+              if [ -n "$IP" ]; then sed -i "s|192\.168\.6\.2/24|${BASE}.249/24|" package/base-files/files/etc/uci-defaults/99-bypass; fi
               if [ -n "$GW" ]; then sed -i "s|GATEWAY='192\.168\.6\.1'|GATEWAY='${GW}'|" package/base-files/files/etc/uci-defaults/99-bypass; fi
               ;;
             *)
