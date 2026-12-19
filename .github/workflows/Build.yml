@@ -457,6 +457,10 @@ jobs:
             sed -i 's/--set=llvm\.download-ci-llvm=true/--set=llvm.download-ci-llvm=false/' feeds/packages/lang/rust/Makefile
           fi
 
+          # python-installer 1.1.0 已原生支持 --overwrite-existing，
+          # 旧补丁 001 无法再应用（会导致 python-installer host 编译失败），删除之
+          rm -f feeds/packages/lang/python/python-installer/patches/001-don-t-raise-error-if-file-exists.patch
+
           # 目标设备：CR660X 由 cr660x_model 选择 CR6606/CR6608/CR6609；其余设备固定
           case "$REAL_TARGET" in
             x86_64*)    DEVCONF='CONFIG_TARGET_x86_64_DEVICE_generic=y' ;;
