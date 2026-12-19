@@ -9,7 +9,12 @@ IPADDR='192.168.6.2/24'
 
 uci set network.lan.ipaddr="$IPADDR"
 uci -q delete network.lan.netmask
-uci set luci.main.mediaurlbase='/luci-static/carbon'
+# 优先用 Carbon 主题；未安装 Carbon 的机型（8MB 闪存等）回退到 Bootstrap
+if [ -d /www/luci-static/carbon ]; then
+    uci set luci.main.mediaurlbase='/luci-static/carbon'
+else
+    uci set luci.main.mediaurlbase='/luci-static/bootstrap'
+fi
 uci set luci.main.lang='zh_cn'
 
 # ---------- WiFi 默认 SSID / 密码（2.4G / 5G 分开；无无线网卡自动跳过）----------

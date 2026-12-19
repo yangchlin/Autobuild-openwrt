@@ -4,7 +4,7 @@
 #   - 无 WAN，所有网口 + WiFi 并入 br-lan，流量全走 LAN
 #   - LAN 静态 IP 192.168.6.2，网关/DNS 指向主路由 192.168.6.1
 #   - 关 DHCP（由主路由分配），开启 IPv4 转发
-#   - Carbon 设为默认主题
+#   - Carbon 设为默认主题（未安装时回退 Bootstrap）
 #
 # 改主路由地址：改下方 GATEWAY / IPADDR 即可。
 
@@ -55,8 +55,12 @@ uci -q set dhcp.lan.ignore='1'
 mkdir -p /etc/sysctl.d
 echo 'net.ipv4.ip_forward=1' > /etc/sysctl.d/99-bypass.conf
 
-# ---------- 8. Carbon 默认主题 + 中文界面 ----------
-uci set luci.main.mediaurlbase='/luci-static/carbon'
+# ---------- 8. 默认主题（Carbon，未安装时回退 Bootstrap）+ 中文界面 ----------
+if [ -d /www/luci-static/carbon ]; then
+    uci set luci.main.mediaurlbase='/luci-static/carbon'
+else
+    uci set luci.main.mediaurlbase='/luci-static/bootstrap'
+fi
 uci set luci.main.lang='zh_cn'
 
 # ---------- 9. WiFi 默认 SSID / 密码（2.4G / 5G 分开；无无线网卡自动跳过）----------
