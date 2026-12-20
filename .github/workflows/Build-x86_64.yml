@@ -323,6 +323,10 @@ jobs:
           # 旧补丁 001 无法再应用（会导致 python-installer host 编译失败），删除之
           rm -f feeds/packages/lang/python/python-installer/patches/001-don-t-raise-error-if-file-exists.patch
 
+          # 旧 python3-package-email.mk 与 python3-package-urllib.mk 都声明了 email 目录，
+          # python3-light 会重复删除 /usr/lib/python3.*/email 导致打包失败；上游已移除该文件
+          rm -f feeds/packages/lang/python/python3/files/python3-package-email.mk
+
           # 目标设备固定
           DEVCONF='CONFIG_TARGET_x86_64_DEVICE_generic=y'
 
