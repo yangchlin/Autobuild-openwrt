@@ -161,3 +161,4 @@ x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app
 | `rtp2httpd` + `luci-app-rtp2httpd` | stackia/rtp2httpd（**仅 x86_64**；immortalwrt 源码自带） | 勾 `iptv` |
 | `luci-app-diskman`（+`parted` 覆盖） | lisaac/luci-app-diskman（**仅 x86_64**） | 默认带（路由器/旁路由 `.config` 已启用） |
 | `vlmcsd` + `luci-app-vlmcsd` | yangchlin/Openwrt-vlmcsd（**仅 x86_64**） | 勾 `kms` |
+| `tailscale` + `luci-app-tailscale-community` | GuNanOvO/openwrt-tailscale（UPX 压缩版；x86_64 官方源构建时覆盖 feed，ramips 用 yangchlin/packages fork）+ Tokisaki-Galaxy/luci-app-tailscale-community | 在 `packages` 填 `luci-app-tailscale-community` |

@@ -158,6 +158,17 @@ jobs:
             auto|openwrt) cp feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile ;;
           esac
           ./scripts/feeds install -a
+          # 官方源：用 GuNanOvO 的 UPX 压缩版 tailscale 覆盖官方 feed；
+          # 配套 LuCI 用 Tokisaki-Galaxy 的最新版（官方 feed 里的版本较旧）。
+          case "$SRC" in
+            auto|openwrt)
+              rm -rf feeds/packages/net/tailscale
+              cp -r ../package-src/tailscale feeds/packages/net/tailscale
+              git clone --depth 1 https://github.com/Tokisaki-Galaxy/luci-app-tailscale-community.git /tmp/luci-app-tailscale-community-src
+              rm -rf feeds/luci/applications/luci-app-tailscale-community
+              cp -r /tmp/luci-app-tailscale-community-src/luci-app-tailscale-community feeds/luci/applications/luci-app-tailscale-community
+              ;;
+          esac
           git clone --depth 1 https://github.com/mrjoechen/luci-theme-carbon.git feeds/luci/themes/luci-theme-carbon
           git clone --depth 1 https://github.com/lawzhougc/luci-theme-vantage.git /tmp/luci-theme-vantage-src
           rm -rf feeds/luci/themes/luci-theme-vantage feeds/luci/applications/luci-app-vantage
@@ -192,6 +203,20 @@ jobs:
             rm -rf package/feeds/packages/vlmcsd
             ./scripts/feeds install -p luci luci-app-vlmcsd
           fi
+
+      # ---------- 4.4 准备 UPX（官方源压缩 tailscale 用）----------
+      - name: 准备 UPX（官方源）
+        working-directory: openwrt
+        run: |
+          case "$SRC" in auto|openwrt) ;; *) echo "非官方源，跳过（feed 自带 upx 包）"; exit 0 ;; esac
+          UPX_VER=5.0.1
+          mkdir -p upx
+          if [ ! -x upx/upx ]; then
+            curl -fsSL -o /tmp/upx.tar.xz "https://github.com/upx/upx/releases/download/v${UPX_VER}/upx-${UPX_VER}-amd64_linux.tar.xz"
+            tar -xJf /tmp/upx.tar.xz --strip-components=1 -C upx
+          fi
+          chmod +x upx/upx
+          ./upx/upx --version | head -n 1
 
       # ---------- 4.5 自定义 SSH 登录 banner、发行版名与中文提示 ----------
       - name: 自定义 SSH 登录 banner、发行版名与中文提示
@@ -329,6 +354,14 @@ jobs:
 
           # parted 3.8 已包含 GCC 15 修复，旧补丁 010-gcc15.patch 无法再应用，删除之
           rm -f feeds/packages/utils/parted/patches/010-gcc15.patch
+
+          # libgpg-error 1.61 已包含 ARC 支持，旧补丁 010-add-arc-support.patch 无法再应用，删除之
+          rm -f feeds/packages/libs/libgpg-error/patches/010-add-arc-support.patch
+
+          # samba4 4.24.5 旧版本补丁已由上游移除（104 已改名），删除残留补丁避免重复打补丁
+          rm -f feeds/packages/net/samba4/patches/005-musl_uintptr.patch \
+                feeds/packages/net/samba4/patches/012-fix-gnutls-version-check.patch \
+                feeds/packages/net/samba4/patches/104-fix-build-on-aarch64-and-risc.patch
 
           # 25.12 基础树没有 ATOMIC64_DEPENDS 定义，新版 feed 的包（如 python3）会引用它；
           # 未定义会导致 libpython3 等缺少 libatomic 依赖，补上定义
