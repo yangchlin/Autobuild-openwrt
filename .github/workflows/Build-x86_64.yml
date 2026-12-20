@@ -327,6 +327,13 @@ jobs:
           # python3-light 会重复删除 /usr/lib/python3.*/email 导致打包失败；上游已移除该文件
           rm -f feeds/packages/lang/python/python3/files/python3-package-email.mk
 
+          # parted 3.8 已包含 GCC 15 修复，旧补丁 010-gcc15.patch 无法再应用，删除之
+          rm -f feeds/packages/utils/parted/patches/010-gcc15.patch
+
+          # 25.12 基础树没有 ATOMIC64_DEPENDS 定义，新版 feed 的包（如 python3）会引用它；
+          # 未定义会导致 libpython3 等缺少 libatomic 依赖，补上定义
+          grep -q '^ATOMIC64_DEPENDS' rules.mk || echo 'ATOMIC64_DEPENDS:=+libatomic' >> rules.mk
+
           # 目标设备固定
           DEVCONF='CONFIG_TARGET_x86_64_DEVICE_generic=y'
 
