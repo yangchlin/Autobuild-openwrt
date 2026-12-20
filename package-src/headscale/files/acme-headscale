@@ -1,0 +1,6 @@
+#!/bin/sh
+
+[ "$ACTION" = "issued" ] || [ "$ACTION" = "renewed" ] || exit 0
+/etc/init.d/headscale running >/dev/null 2>&1 || exit 0
+
+/etc/init.d/headscale restart

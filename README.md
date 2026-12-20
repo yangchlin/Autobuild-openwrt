@@ -82,6 +82,17 @@ ImmortalWrt 旧版 LuCI 依赖 `rustdesk-server` 源包，则用本地预编译�
 
 插件多、空间不够时，直接改对应 `.config` 里的这个值即可。
 
+## Headscale 自建 Tailscale 控制面（x86_64，LuCI，无 Docker）
+
+`x86_64.config` / `x86_64-bypass.config` 已默认加入 `headscale`（0.29.8）、`luci-app-headscale` 和 ACME（阿里云 DNS-01）相关包，不依赖 Docker：
+
+- 包源码在 `package-src/headscale`、`package-src/luci-app-headscale`
+- 刷机后 SSH 运行 `/usr/sbin/headscale-setup`，按提示输入域名、高位端口（默认 8443）、阿里云 DNS AccessKey 和邮箱；脚本会自动申请证书、配置 Headscale、内置 DERP 和防火墙
+- 管理入口：`LuCI -> VPN -> HeadScale`（用户、节点、预授权密钥、ACL、日志）
+- 证书入口：`LuCI -> 服务 -> ACME certificates`
+- 不使用 80/443；对外使用 TCP 8443 和 UDP 3478，家用动态公网 IP 需要 DDNS
+- `x86_64-switch.config` 未加入（96MB 根分区不适合跑服务）
+
 ## 定时重启
 
 x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app-autoreboot`（来自 [sbwml/openwrt_pkgs](https://github.com/sbwml/openwrt_pkgs)），刷机后在 LuCI 里找到「定时重启」设置页，可配置每天/每周固定时间自动重启。PSG1218 8MB 版（`PSG1218-8M*.config`）和 RT-N56U 的 6 个配置为省 8MB 闪存空间未预装，需要时在对应 `.config` 里加 `CONFIG_PACKAGE_luci-app-autoreboot=y` 和 `CONFIG_PACKAGE_luci-i18n-autoreboot-zh-cn=y`。
@@ -162,3 +173,4 @@ x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app
 | `luci-app-diskman`（+`parted` 覆盖） | lisaac/luci-app-diskman（**仅 x86_64**） | 默认带（路由器/旁路由 `.config` 已启用） |
 | `vlmcsd` + `luci-app-vlmcsd` | yangchlin/Openwrt-vlmcsd（**仅 x86_64**） | 勾 `kms` |
 | `tailscale` + `luci-app-tailscale-community` | GuNanOvO/openwrt-tailscale（UPX 压缩版；x86_64 官方源构建时覆盖 feed，ramips 用 yangchlin/packages fork）+ Tokisaki-Galaxy/luci-app-tailscale-community | 在 `packages` 填 `luci-app-tailscale-community` |
+| `headscale` + `luci-app-headscale` | permails/openwrt-headscale + permails/luci-app-headscale（本地包，非 Docker） | x86_64 路由器/旁路由默认带；刷机后运行 `/usr/sbin/headscale-setup` |

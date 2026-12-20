@@ -313,6 +313,11 @@ jobs:
           # 本地包：IPTV EPG（epgserver + luci-app-epgserver，放到 package/ 即可被识别）
           cp -r package-src/epgserver openwrt/package/epgserver
           cp -r package-src/luci-app-epgserver openwrt/package/luci-app-epgserver
+          # x86_64：Headscale 控制面 + LuCI 管理界面（不依赖 Docker）
+          if [[ "$REAL_TARGET" == x86_64* ]]; then
+            cp -r package-src/headscale openwrt/package/headscale
+            cp -r package-src/luci-app-headscale openwrt/package/luci-app-headscale
+          fi
 
       # ---------- 4.6 集成 RustDesk 服务端二进制（可选，仅 x86_64 路由器/旁路由）----------
       - name: 集成 RustDesk 服务端二进制（可选）
