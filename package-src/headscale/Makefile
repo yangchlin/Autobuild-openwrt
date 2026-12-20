@@ -15,7 +15,7 @@ PKG_SOURCE_URL:=https://proxy.golang.org/github.com/juanfont/headscale/@v
 PKG_HASH:=51bcf5a73309190a115e3817567a0cf6eda9728703cddcd43489517e9d7c8800
 
 # 上游以 Go module zip 发布，解压后需要去掉 github.com/juanfont 前缀
-PKG_UNPACK:=unzip -q -d $(PKG_BUILD_DIR) $(DL_DIR)/$(PKG_SOURCE) && cp -a $(PKG_BUILD_DIR)/github.com/juanfont/headscale@v$(PKG_VERSION)/. $(PKG_BUILD_DIR)/ && rm -rf $(PKG_BUILD_DIR)/github.com
+PKG_UNPACK=unzip -q -d $(PKG_BUILD_DIR) $(DL_DIR)/$(PKG_SOURCE) && cp -a $(PKG_BUILD_DIR)/github.com/juanfont/headscale@v$(PKG_VERSION)/. $(PKG_BUILD_DIR)/ && rm -rf $(PKG_BUILD_DIR)/github.com
 
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
