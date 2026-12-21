@@ -68,6 +68,11 @@ on:
         required: false
         type: boolean
         default: false
+      headscale:
+        description: '编译 Headscale 控制面 + LuCI 管理界面（仅 x86_64 路由器/旁路由；默认不编译）'
+        required: false
+        type: boolean
+        default: false
       cr660x_model:
         description: 'CR660X 具体型号（仅 CR660X 生效）：CR6606(移动) / CR6608(联通) / CR6609(电信)'
         required: false
@@ -123,6 +128,7 @@ env:
   FRP_ROLE: ${{ github.event.inputs.frp }}
   ENABLE_RUSTDESK: ${{ github.event.inputs.rustdesk }}
   ENABLE_KMS: ${{ github.event.inputs.kms }}
+  ENABLE_HEADSCALE: ${{ github.event.inputs.headscale }}
   CR660X_MODEL: ${{ github.event.inputs.cr660x_model }}
   PSG1218_FLASH: ${{ github.event.inputs.psg1218_flash }}
   PACKAGES: ${{ github.event.inputs.packages }}
@@ -314,9 +320,12 @@ jobs:
           cp -r package-src/epgserver openwrt/package/epgserver
           cp -r package-src/luci-app-epgserver openwrt/package/luci-app-epgserver
           # x86_64：Headscale 控制面 + LuCI 管理界面（不依赖 Docker）
-          if [[ "$REAL_TARGET" == x86_64* ]]; then
+          if [[ "$ENABLE_HEADSCALE" == "true" && "$REAL_TARGET" == x86_64* && "$REAL_TARGET" != *switch* ]]; then
             cp -r package-src/headscale openwrt/package/headscale
             cp -r package-src/luci-app-headscale openwrt/package/luci-app-headscale
+            echo "已集成 Headscale"
+          else
+            echo "未勾选 Headscale 或非 x86_64 路由器/旁路由，跳过"
           fi
 
       # ---------- 4.6 集成 RustDesk 服务端二进制（可选，仅 x86_64 路由器/旁路由）----------
@@ -434,6 +443,18 @@ jobs:
             fi
             echo "CONFIG_PACKAGE_${p}=y" >> .config
           done
+
+          # Headscale（可选，仅 x86_64 路由器/旁路由）：控制面 + LuCI + ACME 证书
+          if [[ "$ENABLE_HEADSCALE" == "true" && "$REAL_TARGET" == x86_64* && "$REAL_TARGET" != *switch* ]]; then
+            echo 'CONFIG_PACKAGE_headscale=y' >> .config
+            echo 'CONFIG_PACKAGE_luci-app-headscale=y' >> .config
+            echo 'CONFIG_PACKAGE_luci-i18n-headscale-zh-cn=y' >> .config
+            echo 'CONFIG_PACKAGE_luci-app-acme=y' >> .config
+            echo 'CONFIG_PACKAGE_acme-acmesh=y' >> .config
+            echo 'CONFIG_PACKAGE_acme-acmesh-dnsapi=y' >> .config
+          elif [[ "$ENABLE_HEADSCALE" == "true" ]]; then
+            echo "Headscale 仅支持 x86_64 路由器/旁路由，当前 ${REAL_TARGET} 跳过"
+          fi
 
           # FRP：按用户选择加入服务端/客户端（仅路由器/旁路由；RT-N56U 8MB 自动忽略）
           if [[ "$REAL_TARGET" != *switch* && "$REAL_TARGET" != RT-N56U* ]]; then

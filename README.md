@@ -35,7 +35,7 @@
 
 1. 把本仓库推送到 GitHub；
 2. 打开 **Actions → 编译 mowrt 25.12 固件 → Run workflow**；
-3. 下拉选择**设备**（`x86_64` / `CR660X` / `Newifi_D2` / `PSG1218` / `RT-N56U`，按工作流而定；RT-N56U 为原版 RT3883，不是 B1）；PSG1218 在 `psg1218_flash` 中选择闪存容量（`16M` / `8M`，默认 16M）；一次运行会**并行编译「纯交换机 / 路由器 / 旁路由」三种模式**（Artifacts 分别产出）；在 `packages` 里填要追加的源码自带插件（空格分隔，见下方插件清单）；如需要 IPTV 组播（`rtp2httpd` + `luci-app-rtp2httpd` + `igmpproxy` + 99-iptv 默认配置），勾选 `iptv`；在 `frp` 里选服务端/客户端，x86_64 需要 RustDesk 再勾 `rustdesk`、需要 KMS 激活服务器再勾 `kms`；如果是 CR660X，在 `cr660x_model` 里选具体型号（CR6606/CR6608/CR6609）；可选在 `ipaddr` 填管理 IP（如 `192.168.2.1`）：填 `x.x.x.1` 时 路由=`.1`、旁路由=`.249`、交换机=`.248`；填其它值（如 `.3`）时 路由=`.1`、旁路由/交换机=该值；旁路由/交换机网关都=`x.x.x.1`（`gateway` 可覆盖），在 `wifi_ssid_2g` / `wifi_ssid_5g` / `wifi_pass` 填 WiFi 名称与密码（留空都用默认）；点击运行；
+3. 下拉选择**设备**（`x86_64` / `CR660X` / `Newifi_D2` / `PSG1218` / `RT-N56U`，按工作流而定；RT-N56U 为原版 RT3883，不是 B1）；PSG1218 在 `psg1218_flash` 中选择闪存容量（`16M` / `8M`，默认 16M）；一次运行会**并行编译「纯交换机 / 路由器 / 旁路由」三种模式**（Artifacts 分别产出）；在 `packages` 里填要追加的源码自带插件（空格分隔，见下方插件清单）；如需要 IPTV 组播（`rtp2httpd` + `luci-app-rtp2httpd` + `igmpproxy` + 99-iptv 默认配置），勾选 `iptv`；在 `frp` 里选服务端/客户端，x86_64 需要 RustDesk 再勾 `rustdesk`、需要 KMS 激活服务器再勾 `kms`、需要 Headscale 控制面再勾 `headscale`；如果是 CR660X，在 `cr660x_model` 里选具体型号（CR6606/CR6608/CR6609）；可选在 `ipaddr` 填管理 IP（如 `192.168.2.1`）：填 `x.x.x.1` 时 路由=`.1`、旁路由=`.249`、交换机=`.248`；填其它值（如 `.3`）时 路由=`.1`、旁路由/交换机=该值；旁路由/交换机网关都=`x.x.x.1`（`gateway` 可覆盖），在 `wifi_ssid_2g` / `wifi_ssid_5g` / `wifi_pass` 填 WiFi 名称与密码（留空都用默认）；点击运行；
 4. 编译完成后，在运行页下载固件（Artifacts，保留 30 天）。
 
 ## 三类固件的默认行为
@@ -84,14 +84,14 @@ ImmortalWrt 旧版 LuCI 依赖 `rustdesk-server` 源包，则用本地预编译�
 
 ## Headscale 自建 Tailscale 控制面（x86_64，LuCI，无 Docker）
 
-`x86_64.config` / `x86_64-bypass.config` 已默认加入 `headscale`（0.29.8）、`luci-app-headscale` 和 ACME（阿里云 DNS-01）相关包，不依赖 Docker：
+在 x86_64 运行工作流时勾选 `headscale`（仅路由器/旁路由），构建时会加入 `headscale`（0.29.8）、`luci-app-headscale` 和 ACME（阿里云 DNS-01）相关包；不勾选则不编译。不依赖 Docker：
 
 - 包源码在 `package-src/headscale`、`package-src/luci-app-headscale`
 - 刷机后 SSH 运行 `/usr/sbin/headscale-setup`，按提示输入域名、高位端口（默认 8443）、阿里云 DNS AccessKey 和邮箱；脚本会自动申请证书、配置 Headscale、内置 DERP 和防火墙
 - 管理入口：`LuCI -> VPN -> HeadScale`（用户、节点、预授权密钥、ACL、日志）
 - 证书入口：`LuCI -> 服务 -> ACME certificates`
 - 不使用 80/443；对外使用 TCP 8443 和 UDP 3478，家用动态公网 IP 需要 DDNS
-- `x86_64-switch.config` 未加入（96MB 根分区不适合跑服务）
+- 纯交换机模式和未勾选 `headscale` 时不加入
 
 ## 定时重启
 
@@ -173,4 +173,4 @@ x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app
 | `luci-app-diskman`（+`parted` 覆盖） | lisaac/luci-app-diskman（**仅 x86_64**） | 默认带（路由器/旁路由 `.config` 已启用） |
 | `vlmcsd` + `luci-app-vlmcsd` | yangchlin/Openwrt-vlmcsd（**仅 x86_64**） | 勾 `kms` |
 | `tailscale` + `luci-app-tailscale-community` | GuNanOvO/openwrt-tailscale（UPX 压缩版；x86_64 官方源构建时覆盖 feed，ramips 用 yangchlin/packages fork）+ Tokisaki-Galaxy/luci-app-tailscale-community | 在 `packages` 填 `luci-app-tailscale-community` |
-| `headscale` + `luci-app-headscale` | permails/openwrt-headscale + permails/luci-app-headscale（本地包，非 Docker） | x86_64 路由器/旁路由默认带；刷机后运行 `/usr/sbin/headscale-setup` |
+| `headscale` + `luci-app-headscale` | permails/openwrt-headscale + permails/luci-app-headscale（本地包，非 Docker） | 勾 `headscale`（仅 x86_64 路由器/旁路由）；刷机后运行 `/usr/sbin/headscale-setup` |
