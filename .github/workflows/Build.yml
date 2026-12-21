@@ -73,6 +73,11 @@ on:
         required: false
         type: boolean
         default: false
+      tailscale:
+        description: '编译 Tailscale + LuCI 管理界面（仅路由器/旁路由；8MB 设备自动忽略；默认不编译）'
+        required: false
+        type: boolean
+        default: false
       cr660x_model:
         description: 'CR660X 具体型号（仅 CR660X 生效）：CR6606(移动) / CR6608(联通) / CR6609(电信)'
         required: false
@@ -129,6 +134,7 @@ env:
   ENABLE_RUSTDESK: ${{ github.event.inputs.rustdesk }}
   ENABLE_KMS: ${{ github.event.inputs.kms }}
   ENABLE_HEADSCALE: ${{ github.event.inputs.headscale }}
+  ENABLE_TAILSCALE: ${{ github.event.inputs.tailscale }}
   CR660X_MODEL: ${{ github.event.inputs.cr660x_model }}
   PSG1218_FLASH: ${{ github.event.inputs.psg1218_flash }}
   PACKAGES: ${{ github.event.inputs.packages }}
@@ -424,7 +430,7 @@ jobs:
           fi
 
           # RT-N56U（8MB）自动忽略的大包列表（可按需增删；避免镜像超限）
-          N56U_SKIP_PKGS="luci-app-ddns-go ddns-go luci-app-rtp2httpd rtp2httpd igmpproxy luci-app-epgserver epgserver luci-app-samba4 luci-app-diskman luci-app-frpc luci-app-frps luci-app-rustdesk-server luci-theme-carbon luci-app-openclash openclash luci-app-passwall luci-app-passwall2 luci-app-ssr-plus v2ray-core xray-core sing-box luci-app-adguardhome adguardhome docker dockerd containerd nginx python3 golang"
+          N56U_SKIP_PKGS="luci-app-ddns-go ddns-go luci-app-rtp2httpd rtp2httpd igmpproxy luci-app-epgserver epgserver luci-app-samba4 luci-app-diskman luci-app-frpc luci-app-frps luci-app-rustdesk-server tailscale luci-app-tailscale-community luci-theme-carbon luci-app-openclash openclash luci-app-passwall luci-app-passwall2 luci-app-ssr-plus v2ray-core xray-core sing-box luci-app-adguardhome adguardhome docker dockerd containerd nginx python3 golang"
           is_n56u=0
           case "$REAL_TARGET" in RT-N56U*) is_n56u=1 ;; esac
 
@@ -454,6 +460,21 @@ jobs:
             echo 'CONFIG_PACKAGE_acme-acmesh-dnsapi=y' >> .config
           elif [[ "$ENABLE_HEADSCALE" == "true" ]]; then
             echo "Headscale 仅支持 x86_64 路由器/旁路由，当前 ${REAL_TARGET} 跳过"
+          fi
+
+          # Tailscale（可选，仅路由器/旁路由；8MB 设备空间不足自动忽略）
+          if [[ "$REAL_TARGET" == *switch* || "$REAL_TARGET" == RT-N56U* ]] || \
+             [[ "$REAL_TARGET" == PSG1218* && "${PSG1218_FLASH:-16M}" == 8M* ]]; then
+            tailscale_ok=0
+          else
+            tailscale_ok=1
+          fi
+          if [[ "$ENABLE_TAILSCALE" == "true" && "$tailscale_ok" == "1" ]]; then
+            echo 'CONFIG_PACKAGE_tailscale=y' >> .config
+            echo 'CONFIG_PACKAGE_luci-app-tailscale-community=y' >> .config
+            echo 'CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=y' >> .config
+          elif [[ "$ENABLE_TAILSCALE" == "true" && "$REAL_TARGET" != *switch* ]]; then
+            echo "${REAL_TARGET}（8MB）空间不足，自动忽略 Tailscale"
           fi
 
           # FRP：按用户选择加入服务端/客户端（仅路由器/旁路由；RT-N56U 8MB 自动忽略）

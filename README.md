@@ -29,13 +29,13 @@
 
 > **PSG1218 闪存说明**：工作流新增 `psg1218_flash` 输入框（默认 `16M`）：选 `16M` 时用 `PSG1218*.config`，并把 rev.B 的 firmware 分区从 `0x50000/0x7b0000` 扩到 `0x50000/0xfb0000`、`IMAGE_SIZE` 从 `7872k` 改为 `16064k`（对应 16MB 闪存 W25Q128F）；选 `8M` 时用 `PSG1218-8M*.config`，保持 OpenWrt 原厂 8MB 分区/镜像大小，不打分区补丁。16M 固件首次刷机请用 Breed / 原厂恢复方式写到 `0x50000`，且不要刷进原厂 8MB 的 K2。
 
-> **RT-N56U 8MB 说明**：构建 `RT-N56U` 时，工作流会自动忽略 `iptv`、`epgserver`、`frp` 选项，以及 `packages` 输入中的大包（`luci-app-ddns-go`、`ddns-go`、`rtp2httpd`、`epgserver`、`samba4`、`diskman`、`frp`、`rustdesk`、`python3`、`golang` 等，完整列表见工作流中的 `N56U_SKIP_PKGS`），避免 8MB 闪存镜像超限。RT-N56U 的 8MB 限制来自设备本身，与 `psg1218_flash` 无关。
+> **RT-N56U 8MB 说明**：构建 `RT-N56U` 时，工作流会自动忽略 `iptv`、`epgserver`、`frp`、`tailscale` 选项，以及 `packages` 输入中的大包（`luci-app-ddns-go`、`ddns-go`、`rtp2httpd`、`epgserver`、`samba4`、`diskman`、`frp`、`tailscale`、`rustdesk`、`python3`、`golang` 等，完整列表见工作流中的 `N56U_SKIP_PKGS`），避免 8MB 闪存镜像超限。RT-N56U 的 8MB 限制来自设备本身，与 `psg1218_flash` 无关。
 
 ## 用法
 
 1. 把本仓库推送到 GitHub；
 2. 打开 **Actions → 编译 mowrt 25.12 固件 → Run workflow**；
-3. 下拉选择**设备**（`x86_64` / `CR660X` / `Newifi_D2` / `PSG1218` / `RT-N56U`，按工作流而定；RT-N56U 为原版 RT3883，不是 B1）；PSG1218 在 `psg1218_flash` 中选择闪存容量（`16M` / `8M`，默认 16M）；一次运行会**并行编译「纯交换机 / 路由器 / 旁路由」三种模式**（Artifacts 分别产出）；在 `packages` 里填要追加的源码自带插件（空格分隔，见下方插件清单）；如需要 IPTV 组播（`rtp2httpd` + `luci-app-rtp2httpd` + `igmpproxy` + 99-iptv 默认配置），勾选 `iptv`；在 `frp` 里选服务端/客户端，x86_64 需要 RustDesk 再勾 `rustdesk`、需要 KMS 激活服务器再勾 `kms`、需要 Headscale 控制面再勾 `headscale`；如果是 CR660X，在 `cr660x_model` 里选具体型号（CR6606/CR6608/CR6609）；可选在 `ipaddr` 填管理 IP（如 `192.168.2.1`）：填 `x.x.x.1` 时 路由=`.1`、旁路由=`.249`、交换机=`.248`；填其它值（如 `.3`）时 路由=`.1`、旁路由/交换机=该值；旁路由/交换机网关都=`x.x.x.1`（`gateway` 可覆盖），在 `wifi_ssid_2g` / `wifi_ssid_5g` / `wifi_pass` 填 WiFi 名称与密码（留空都用默认）；点击运行；
+3. 下拉选择**设备**（`x86_64` / `CR660X` / `Newifi_D2` / `PSG1218` / `RT-N56U`，按工作流而定；RT-N56U 为原版 RT3883，不是 B1）；PSG1218 在 `psg1218_flash` 中选择闪存容量（`16M` / `8M`，默认 16M）；一次运行会**并行编译「纯交换机 / 路由器 / 旁路由」三种模式**（Artifacts 分别产出）；在 `packages` 里填要追加的源码自带插件（空格分隔，见下方插件清单）；如需要 IPTV 组播（`rtp2httpd` + `luci-app-rtp2httpd` + `igmpproxy` + 99-iptv 默认配置），勾选 `iptv`；在 `frp` 里选服务端/客户端，x86_64 需要 RustDesk 再勾 `rustdesk`、需要 KMS 激活服务器再勾 `kms`、需要 Headscale 控制面再勾 `headscale`、需要 Tailscale 再勾 `tailscale`；如果是 CR660X，在 `cr660x_model` 里选具体型号（CR6606/CR6608/CR6609）；可选在 `ipaddr` 填管理 IP（如 `192.168.2.1`）：填 `x.x.x.1` 时 路由=`.1`、旁路由=`.249`、交换机=`.248`；填其它值（如 `.3`）时 路由=`.1`、旁路由/交换机=该值；旁路由/交换机网关都=`x.x.x.1`（`gateway` 可覆盖），在 `wifi_ssid_2g` / `wifi_ssid_5g` / `wifi_pass` 填 WiFi 名称与密码（留空都用默认）；点击运行；
 4. 编译完成后，在运行页下载固件（Artifacts，保留 30 天）。
 
 ## 三类固件的默认行为
@@ -172,5 +172,5 @@ x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app
 | `rtp2httpd` + `luci-app-rtp2httpd` | stackia/rtp2httpd（**仅 x86_64**；immortalwrt 源码自带） | 勾 `iptv` |
 | `luci-app-diskman`（+`parted` 覆盖） | lisaac/luci-app-diskman（**仅 x86_64**） | 默认带（路由器/旁路由 `.config` 已启用） |
 | `vlmcsd` + `luci-app-vlmcsd` | yangchlin/Openwrt-vlmcsd（**仅 x86_64**） | 勾 `kms` |
-| `tailscale` + `luci-app-tailscale-community` | GuNanOvO/openwrt-tailscale（UPX 压缩版；x86_64 官方源构建时覆盖 feed，ramips 用 yangchlin/packages fork）+ Tokisaki-Galaxy/luci-app-tailscale-community | 在 `packages` 填 `luci-app-tailscale-community` |
+| `tailscale` + `luci-app-tailscale-community` | GuNanOvO/openwrt-tailscale（UPX 压缩版；x86_64 官方源构建时覆盖 feed，ramips 用 yangchlin/packages fork）+ Tokisaki-Galaxy/luci-app-tailscale-community | 勾 `tailscale`（仅路由器/旁路由；RT-N56U/PSG1218 8MB 自动忽略） |
 | `headscale` + `luci-app-headscale` | permails/openwrt-headscale + permails/luci-app-headscale（本地包，非 Docker） | 勾 `headscale`（仅 x86_64 路由器/旁路由）；刷机后运行 `/usr/sbin/headscale-setup` |

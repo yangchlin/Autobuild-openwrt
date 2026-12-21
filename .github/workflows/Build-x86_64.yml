@@ -61,6 +61,11 @@ on:
         required: false
         type: boolean
         default: false
+      tailscale:
+        description: '编译 Tailscale + LuCI 管理界面（仅路由器/旁路由；默认不编译）'
+        required: false
+        type: boolean
+        default: false
       packages:
         description: '追加源码自带插件（空格分隔，如 luci-app-ttyd luci-app-ddns；见 PLUGINS.md）'
         required: false
@@ -87,6 +92,7 @@ env:
   ENABLE_RUSTDESK: ${{ github.event.inputs.rustdesk }}
   ENABLE_KMS: ${{ github.event.inputs.kms }}
   ENABLE_HEADSCALE: ${{ github.event.inputs.headscale }}
+  ENABLE_TAILSCALE: ${{ github.event.inputs.tailscale }}
   PACKAGES: ${{ github.event.inputs.packages }}
   IPADDR: ${{ github.event.inputs.ipaddr }}
   GWADDR: ${{ github.event.inputs.gateway }}
@@ -320,6 +326,13 @@ jobs:
             echo 'CONFIG_PACKAGE_luci-app-acme=y' >> .config
             echo 'CONFIG_PACKAGE_acme-acmesh=y' >> .config
             echo 'CONFIG_PACKAGE_acme-acmesh-dnsapi=y' >> .config
+          fi
+
+          # Tailscale（可选，仅路由器/旁路由）
+          if [[ "$ENABLE_TAILSCALE" == "true" && "$REAL_TARGET" != *switch* ]]; then
+            echo 'CONFIG_PACKAGE_tailscale=y' >> .config
+            echo 'CONFIG_PACKAGE_luci-app-tailscale-community=y' >> .config
+            echo 'CONFIG_PACKAGE_luci-i18n-tailscale-community-zh-cn=y' >> .config
           fi
 
           # FRP：按用户选择加入服务端/客户端（仅路由器/旁路由）
