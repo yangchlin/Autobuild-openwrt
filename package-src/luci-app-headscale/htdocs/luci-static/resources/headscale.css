@@ -129,11 +129,6 @@
   outline: none; border-color: var(--primary-color-high);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color-high) 18%, transparent);
 }
-#maincontent .hs-view input[type="checkbox"],
-#maincontent #cbi-headscale input[type="checkbox"] {
-  width: 17px; height: 17px; vertical-align: middle;
-  accent-color: var(--primary-color-high); cursor: pointer;
-}
 #maincontent .hs-view input:disabled,
 #maincontent .hs-view select:disabled,
 #maincontent .hs-view button:disabled,
