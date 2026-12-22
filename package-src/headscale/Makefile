@@ -46,6 +46,7 @@ endef
 
 define Package/headscale/conffiles
 /etc/config/headscale
+/etc/headscale-setup.done
 /etc/headscale/acl.hujson
 /etc/headscale/db.sqlite
 /etc/headscale/noise_private.key
@@ -60,9 +61,13 @@ define Package/headscale/install
 
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/headscale.init $(1)/etc/init.d/headscale
+	$(INSTALL_BIN) ./files/headscale-setup.init $(1)/etc/init.d/headscale-setup
 
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) ./files/headscale.config $(1)/etc/config/headscale
+
+	$(INSTALL_DIR) $(1)/etc/uci-defaults
+	$(INSTALL_BIN) ./files/headscale-setup.uci-defaults $(1)/etc/uci-defaults/80_headscale-setup
 
 	$(INSTALL_DIR) $(1)/usr/share/headscale
 	$(INSTALL_BIN) ./files/headscale.sh $(1)/usr/share/headscale/headscale.sh
@@ -72,6 +77,7 @@ define Package/headscale/install
 
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) ./files/headscale-setup.sh $(1)/usr/sbin/headscale-setup
+	$(INSTALL_BIN) ./files/headscale-auto-setup.sh $(1)/usr/sbin/headscale-auto-setup
 
 	$(INSTALL_DIR) $(1)/etc/headscale
 endef

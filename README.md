@@ -60,6 +60,10 @@
 - 关闭 DHCP（由主路由分配），开启 IPv4 转发；
 - 不含额外插件（已精简）；x86_64 / CR660X / Newifi_D2 保留**磁盘管理**（带 USB 的设备还保留 Samba）；PSG1218 无 USB、RT-N56U 因 8MB 闪存未带；需要其它插件时在对应 `.config` 里自行加回。
 
+## LuCI HTTPS
+
+路由器 / 旁路由在 `99-router` / `99-bypass` 里默认启用 uhttpd 的 HTTPS 监听（`0.0.0.0:443`、`[::]:443`），HTTP 80 仍保留；首次启动时由 `uhttpd` 自动生成自签证书 `/etc/uhttpd.crt` 和 `/etc/uhttpd.key`。浏览器访问 `https://路由器IP` 会提示证书不受信任，继续访问即可。相关配置里已加入 `px5g-mbedtls` 作为证书生成器（部分配置还可以用 `openssl-util`）。
+
 ## FRP / RustDesk（仅路由器/旁路由，两个独立选项）
 
 - **frp** 下拉：`不编译` / `服务端(frps)` / `客户端(frpc)` / `服务端加客户端`；
@@ -88,6 +92,7 @@ ImmortalWrt 旧版 LuCI 依赖 `rustdesk-server` 源包，则用本地预编译�
 
 - 包源码在 `package-src/headscale`、`package-src/luci-app-headscale`
 - 刷机后 SSH 运行 `/usr/sbin/headscale-setup`，按提示输入域名、高位端口（默认 8443）、阿里云 DNS AccessKey 和邮箱；脚本会自动申请证书、配置 Headscale、内置 DERP 和防火墙
+- 也支持在 LuCI 自动初始化：`VPN -> HeadScale -> Settings -> Initial Setup` 填写域名、HTTPS 端口（默认 8443）、ACME 邮箱、MagicDNS 基础域名、阿里云 AccessKey ID/Secret，点击“保存并应用”后会自动执行 `/usr/sbin/headscale-setup`。成功后写入 `/etc/headscale-setup.done`（日志：`/var/log/headscale-setup.log`）；修改域名或 AccessKey 后再次保存会自动重新初始化
 - 管理入口：`LuCI -> VPN -> HeadScale`（用户、节点、预授权密钥、ACL、日志）
 - 证书入口：`LuCI -> 服务 -> ACME certificates`
 - 不使用 80/443；对外使用 TCP 8443 和 UDP 3478，家用动态公网 IP 需要 DDNS
@@ -173,4 +178,4 @@ x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app
 | `luci-app-diskman`（+`parted` 覆盖） | lisaac/luci-app-diskman（**仅 x86_64**） | 默认带（路由器/旁路由 `.config` 已启用） |
 | `vlmcsd` + `luci-app-vlmcsd` | yangchlin/Openwrt-vlmcsd（**仅 x86_64**） | 勾 `kms` |
 | `tailscale` + `luci-app-tailscale-community` | GuNanOvO/openwrt-tailscale（UPX 压缩版；x86_64 官方源构建时覆盖 feed，ramips 用 yangchlin/packages fork）+ Tokisaki-Galaxy/luci-app-tailscale-community | 勾 `tailscale`（仅路由器/旁路由；RT-N56U/PSG1218 8MB 自动忽略） |
-| `headscale` + `luci-app-headscale` | permails/openwrt-headscale + permails/luci-app-headscale（本地包，非 Docker） | 勾 `headscale`（仅 x86_64 路由器/旁路由）；刷机后运行 `/usr/sbin/headscale-setup` |
+| `headscale` + `luci-app-headscale` | permails/openwrt-headscale + permails/luci-app-headscale（本地包，非 Docker） | 勾 `headscale`（仅 x86_64 路由器/旁路由）；在 LuCI `Settings -> Initial Setup` 填写域名和阿里云 AccessKey 后保存应用，自动执行初始化 |

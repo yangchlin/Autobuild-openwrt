@@ -1,0 +1,48 @@
+#!/bin/sh /etc/rc.common
+#
+# Run headscale-setup automatically after the UCI setup section is filled.
+# Also reacts to LuCI "Save & Apply" through the headscale config trigger.
+#
+
+START=99
+STOP=10
+
+USE_PROCD=1
+MARK=/etc/headscale-setup.done
+
+setup_hash() {
+    printf '%s|%s|%s|%s|%s|%s' "$1" "$2" "$3" "$4" "$5" "$6" | md5sum | awk '{print $1}'
+}
+
+start_service() {
+    local domain port email tailnet key_id key_secret hash
+
+    domain="$(uci -q get headscale.setup.domain)"
+    port="$(uci -q get headscale.setup.https_port)"
+    email="$(uci -q get headscale.setup.acme_email)"
+    tailnet="$(uci -q get headscale.setup.tailnet_domain)"
+    key_id="$(uci -q get headscale.setup.aliyun_access_key_id)"
+    key_secret="$(uci -q get headscale.setup.aliyun_access_key_secret)"
+
+    [ -n "$domain" ] || return 0
+    [ -n "$key_id" ] || return 0
+    [ -n "$key_secret" ] || return 0
+
+    hash="$(setup_hash "$domain" "$port" "$email" "$tailnet" "$key_id" "$key_secret")"
+    if [ -f "$MARK" ] && [ "$(cat "$MARK" 2>/dev/null)" = "$hash" ]; then
+        return 0
+    fi
+
+    procd_open_instance
+    procd_set_param command /usr/sbin/headscale-auto-setup
+    procd_close_instance
+}
+
+reload_service() {
+    stop
+    start
+}
+
+service_triggers() {
+    procd_add_reload_trigger "headscale"
+}

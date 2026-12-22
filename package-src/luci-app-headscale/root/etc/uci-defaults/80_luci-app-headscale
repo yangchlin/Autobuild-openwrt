@@ -14,6 +14,14 @@ uci -q get headscale.server >/dev/null || {
 	uci set headscale.server.listen_addr='0.0.0.0:8188'
 }
 
+uci -q get headscale.setup >/dev/null || {
+	uci set headscale.setup=headscale
+}
+
+uci -q get headscale.setup.https_port >/dev/null || {
+	uci set headscale.setup.https_port='8443'
+}
+
 if [ -z "$(uci -q get headscale.server.open_firewall)" ]; then
 	uci set headscale.server.open_firewall='1'
 	if ! uci -q get firewall.headscale >/dev/null 2>&1; then

@@ -61,12 +61,73 @@ return view.extend({
 
 		// Tabbed Section (omit redundant section title so segmented tabs sit cleanly under description)
 		s = m.section(form.NamedSection, 'server', 'headscale');
+		s.tab('setup', _('Initial Setup'));
 		s.tab('general', _('General'));
 		s.tab('ip_prefixes', _('IP Allocation'));
 		s.tab('dns', _('MagicDNS'));
 		s.tab('derp', _('DERP Relay'));
 		s.tab('tls', _('TLS / Security'));
 		s.tab('storage', _('Database & Storage'));
+
+		// ------------------- Initial Setup Tab -------------------
+		o = s.taboption('setup', form.DummyValue, '_setup_help', _('Automatic Setup'),
+			_('Fill in the domain and Aliyun DNS AccessKey below, then click Save & Apply. The setup runs automatically, requests an ACME certificate and starts Headscale with HTTPS on the configured port. Log: /var/log/headscale-setup.log'));
+		o.write = function() {};
+
+		o = s.taboption('setup', form.Value, 'domain', _('Headscale Domain'),
+			_('Public domain used for Headscale, e.g. hs.example.com. It must resolve to this router and be managed by Aliyun DNS.'));
+		o.uciconfig = 'headscale';
+		o.ucisection = 'setup';
+		o.placeholder = 'hs.example.com';
+		o.validate = function(section_id, value) {
+			var v = String(value || '').trim();
+			if (!v)
+				return true;
+			if (!/^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/.test(v))
+				return _('Please enter a valid domain name, e.g. hs.example.com.');
+			return true;
+		};
+
+		o = s.taboption('setup', form.Value, 'https_port', _('HTTPS Port'),
+			_('High HTTPS port used by Headscale (default 8443; 80/443 are not allowed).'));
+		o.uciconfig = 'headscale';
+		o.ucisection = 'setup';
+		o.placeholder = '8443';
+		o.default = '8443';
+		o.validate = function(section_id, value) {
+			var v = String(value || '').trim();
+			if (!v)
+				return true;
+			if (!/^[0-9]+$/.test(v) || Number(v) < 1 || Number(v) > 65535)
+				return _('Please enter a valid port (1-65535).');
+			if (v === '80' || v === '443')
+				return _('Port 80/443 is not allowed; use a high port such as 8443.');
+			return true;
+		};
+
+		o = s.taboption('setup', form.Value, 'acme_email', _('ACME Email'),
+			_('Email address for ACME certificate registration. Leave empty to use admin@<domain>.'));
+		o.uciconfig = 'headscale';
+		o.ucisection = 'setup';
+		o.placeholder = 'admin@example.com';
+
+		o = s.taboption('setup', form.Value, 'tailnet_domain', _('MagicDNS Base Domain'),
+			_('Base domain for MagicDNS (leave empty for tailnet.<domain root>, e.g. tailnet.example.com).'));
+		o.uciconfig = 'headscale';
+		o.ucisection = 'setup';
+		o.placeholder = 'tailnet.example.com';
+
+		o = s.taboption('setup', form.Value, 'aliyun_access_key_id', _('Aliyun AccessKey ID'),
+			_('Alibaba Cloud RAM AccessKey ID with DNS permission for the domain above.'));
+		o.uciconfig = 'headscale';
+		o.ucisection = 'setup';
+		o.placeholder = 'LTAI...';
+
+		o = s.taboption('setup', form.Value, 'aliyun_access_key_secret', _('Aliyun AccessKey Secret'),
+			_('Alibaba Cloud RAM AccessKey Secret used for DNS-01 certificate validation.'));
+		o.uciconfig = 'headscale';
+		o.ucisection = 'setup';
+		o.password = true;
 
 		// ------------------- General Tab -------------------
 		o = s.taboption('general', form.Flag, 'enabled', _('Enable Headscale Service'),

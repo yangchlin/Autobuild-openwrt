@@ -58,7 +58,7 @@ Designed for OpenWrt 24.10 / 25.x+ (`apk` and `opkg` compatible) using LuCI clie
 
 ### 4. Full Headscale Control Plane Management
 - **Overview**: Service controls (`Start` / `Stop` / `Restart`), cluster metrics, LAN/WAN URLs, live WAN firewall (`fw4` / `fw3`) rule probing & one-click toggle, and storage sync status.
-- **Settings**: Tabbed UCI configuration for General, IP Allocation (`v4`/`v6`), MagicDNS, Embedded & Public DERP Relays, TLS Certificates (`uhttpd`/`nginx` auto-detection), and Database & Storage.
+- **Settings**: Tabbed UCI configuration for Initial Setup (Headscale domain, HTTPS port, ACME email, MagicDNS base domain and Aliyun DNS AccessKey for automatic `headscale-setup`), General, IP Allocation (`v4`/`v6`), MagicDNS, Embedded & Public DERP Relays, TLS Certificates (`uhttpd`/`nginx` auto-detection), and Database & Storage.
 - **Nodes, Users & Pre-Auth Keys**: Live node telemetry, inline rename, subnet/exit-node route approval, expiry/deletion, user namespace CRUD, and an isolated `/etc/headscale/vault.db` (`0600`) retaining full plaintext pre-auth tokens and enrollment commands.
 - **ACL Policy, Logs & Setup Guide**: HuJSON visual policy editor + raw syntax validation (`headscale policy check`), daemon log viewer (`/var/log/headscale/headscale.log` with `logread` fallback), and multi-platform client onboarding instructions.
 

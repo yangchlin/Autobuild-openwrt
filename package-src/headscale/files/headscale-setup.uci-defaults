@@ -1,0 +1,12 @@
+#!/bin/sh
+
+uci -q get headscale.setup >/dev/null || {
+	uci set headscale.setup=headscale
+}
+
+uci -q get headscale.setup.https_port >/dev/null || {
+	uci set headscale.setup.https_port='8443'
+}
+
+uci commit headscale
+exit 0

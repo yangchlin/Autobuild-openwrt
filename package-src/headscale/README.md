@@ -81,6 +81,24 @@ Headscale continuously updates its SQLite database (`last_seen` node heartbeats,
 
 ---
 
+## Automatic Setup (Non-interactive)
+
+This fork includes a small automatic wrapper for `/usr/sbin/headscale-setup`:
+
+- `/etc/config/headscale` `setup` section — fill in `domain`, `aliyun_access_key_id`, and `aliyun_access_key_secret`; `https_port` (default 8443), `acme_email`, and `tailnet_domain` are optional. With `luci-app-headscale`, these fields are available in **Settings → Initial Setup**.
+- `/etc/init.d/headscale-setup` — boot service (START=99) that also reloads when `/etc/config/headscale` changes. It runs the setup automatically when the section is filled. On success it writes `/etc/headscale-setup.done` with a hash of the setup values; changing the domain or credentials and saving again triggers a re-run.
+- `/usr/sbin/headscale-auto-setup` — non-interactive wrapper; output is written to `/var/log/headscale-setup.log`.
+
+After filling the fields in LuCI, click **Save & Apply**. Manually it can also be triggered with:
+
+```sh
+/etc/init.d/headscale-setup start
+```
+
+Leave the three required values empty to skip automatic setup; `/usr/sbin/headscale-setup` can still be run manually as before.
+
+---
+
 ## Configuration & CLI Usage
 
 Configuration lives in `/etc/config/headscale`. Key database options:
