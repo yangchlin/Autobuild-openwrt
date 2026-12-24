@@ -120,7 +120,7 @@ x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app
 - `99-iptv` — 路由器/旁路由的可选 IPTV 组播 + IGMP 默认配置（构建时勾选 `iptv` 才写入；改 `IPTV_IFACE` 启用 igmpproxy 转发）；
 - `files/banner` / `files/apk-cheatsheet.sh` / `files/00-passwordless-root.sh` — 自定义 SSH 登录 banner（mowrt）、中文 apk 提示与 root 密码警告；`files/openwrt_release` / `files/os-release` — 发行版名 mowrt；`files/zzz-mowrt-menu.json` — 纯交换机隐藏「路由 / DHCP / DNS / 防火墙」菜单；`files/20-mtk-wifi-bridge` — 把 MTK WiFi 的 AP 接口自动加入 `br-lan`。
 
-> IPTV 的 `rtp2httpd`：**x86_64** 走第三方 [stackia/rtp2httpd](https://github.com/stackia/rtp2httpd) 外部源，固定 **v3.17.2**（feed 锁 `v3.17.2` + `Makefile.versioned`）；**CR660X / Newifi_D2 / PSG1218 / RT-N56U** 的 immortalwrt 源码自带 `luci-app-rtp2httpd`，不再追加外部源。
+> IPTV 的 `rtp2httpd`：**x86_64** 走第三方 [stackia/rtp2httpd](https://github.com/stackia/rtp2httpd) 外部源，固定 **v3.18.0**（feed 锁定已更新版本化 Makefile 的发布提交 `4842b50`，并同时应用 `rtp2httpd` 与 `luci-app-rtp2httpd` 的 `Makefile.versioned`）；**CR660X / Newifi_D2 / PSG1218 / RT-N56U** 的 immortalwrt 源码自带 `luci-app-rtp2httpd`，不再追加外部源。
 
 ## 插件清单与添加新插件
 

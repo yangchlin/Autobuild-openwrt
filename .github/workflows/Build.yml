@@ -222,12 +222,12 @@ jobs:
         run: |
           git clone --depth 1 -b $REPO_BRANCH $REPO_URL openwrt
           cd openwrt
-          # rtp2httpd（IPTV 组播转单播）：x86_64 + 官方源才需要外部 stackia feed（锁 v3.17.2）；
+          # rtp2httpd（IPTV 组播转单播）：x86_64 + 官方源才需要外部 stackia feed（锁 3.18.0 发布打包提交）；
           # yangchlin/immortalwrt（ramips 设备）自带该包，不再追加外部源。
           case "$REAL_TARGET" in
             x86_64*)
               case "$SRC" in
-                auto|openwrt) echo 'src-git rtp2httpd https://github.com/stackia/rtp2httpd.git;v3.17.2' >> feeds.conf.default ;;
+                auto|openwrt) echo 'src-git rtp2httpd https://github.com/stackia/rtp2httpd.git^4842b50b05b348c019f745181b579fb800980f5d' >> feeds.conf.default ;;
               esac
               ;;
           esac
@@ -235,7 +235,11 @@ jobs:
           case "$REAL_TARGET" in
             x86_64*)
               case "$SRC" in
-                auto|openwrt) cp feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile ;;
+                auto|openwrt)
+                  # v3.18.0 标签中的 versioned Makefile 仍是旧版，使用发布后更新了版本与哈希的提交
+                  cp feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile
+                  cp feeds/rtp2httpd/openwrt-support/luci-app-rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/luci-app-rtp2httpd/Makefile
+                  ;;
               esac
               ;;
           esac
