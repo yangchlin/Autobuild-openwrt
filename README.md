@@ -35,7 +35,7 @@
 
 1. 把本仓库推送到 GitHub；
 2. 打开 **Actions → 编译 mowrt 25.12 固件 → Run workflow**；
-3. 下拉选择**设备**（`x86_64` / `CR660X` / `Newifi_D2` / `PSG1218` / `RT-N56U`，按工作流而定；RT-N56U 为原版 RT3883，不是 B1）；PSG1218 在 `psg1218_flash` 中选择闪存容量（`16M` / `8M`，默认 16M）；一次运行会**并行编译「纯交换机 / 路由器 / 旁路由」三种模式**（Artifacts 分别产出）；在 `packages` 里填要追加的源码自带插件（空格分隔，见下方插件清单）；如需要 IPTV 组播（`rtp2httpd` + `luci-app-rtp2httpd` + `igmpproxy` + 99-iptv 默认配置），勾选 `iptv`；在 `frp` 里选服务端/客户端，x86_64 需要 RustDesk 再勾 `rustdesk`、需要 KMS 激活服务器再勾 `kms`、需要 Headscale 控制面再勾 `headscale`、需要 Tailscale 再勾 `tailscale`；如果是 CR660X，在 `cr660x_model` 里选具体型号（CR6606/CR6608/CR6609）；可选在 `ipaddr` 填管理 IP（如 `192.168.2.1`）：填 `x.x.x.1` 时 路由=`.1`、旁路由=`.249`、交换机=`.248`；填其它值（如 `.3`）时 路由=`.1`、旁路由/交换机=该值；旁路由/交换机网关都=`x.x.x.1`（`gateway` 可覆盖），在 `wifi_ssid_2g` / `wifi_ssid_5g` / `wifi_pass` 填 WiFi 名称与密码（留空都用默认）；点击运行；
+3. 下拉选择**设备**（`x86_64` / `CR660X` / `Newifi_D2` / `PSG1218` / `RT-N56U`，按工作流而定；RT-N56U 为原版 RT3883，不是 B1）；PSG1218 在 `psg1218_flash` 中选择闪存容量（`16M` / `8M`，默认 16M）；一次运行会**并行编译「纯交换机 / 路由器 / 旁路由」三种模式**（Artifacts 分别产出）；在 `packages` 里填要追加的源码自带插件（空格分隔，见下方插件清单）；如需要 IPTV 组播（`rtp2httpd` + `luci-app-rtp2httpd` + `igmpproxy` + 99-iptv 默认配置），勾选 `iptv`；在 `frp` 里选服务端/客户端，x86_64 需要 RustDesk 再勾 `rustdesk`、需要 KMS 激活服务器再勾 `kms`、需要 Headscale 控制面再勾 `headscale`、需要 Tailscale 再勾 `tailscale`；如果是 CR660X，在 `cr660x_model` 里选具体型号（CR6606/CR6608/CR6609）；可选在 `ipaddr` 填管理 IP（如 `192.168.2.1`）：填 `x.x.x.1` 时 路由=`.1`、旁路由=`.249`、交换机=`.248`；填其它值（如 `.3`）时 路由=`.1`、旁路由/交换机=该值；旁路由/交换机网关都=`x.x.x.1`（`gateway` 可覆盖），在 `wifi_ssid_2g` / `wifi_ssid_5g` / `wifi_pass` 填 WiFi 名称与密码（留空都用默认）；可选在 `root_password` 填 root 登录密码（留空则保持默认无密码；公开仓库建议改用仓库 Secret `ROOT_PASSWORD`，见下方「root 登录密码」）；点击运行；
 4. 编译完成后，在运行页下载固件（Artifacts，保留 30 天）。
 
 ## 三类固件的默认行为
@@ -107,6 +107,15 @@ x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app
 - 2.4G：`MyHome`，5G：`MyHome-5G`；
 - 密码：`1234567890`（WPA2-PSK 加密）；
 - 要改的话，编辑 `99-switch` / `99-router` / `99-bypass` 里的 `WIFI_SSID_2G` / `WIFI_SSID_5G` / `WIFI_PASS` 即可。
+
+## root 登录密码（可选）
+
+三个编译固件的工作流（`.github/workflows/Build.yml`、`Build-x86_64.yml`、`Build-ramips.yml`）都新增了 `root_password` 输入项，运行工作流时填写即可，对本次编译的所有设备与「纯交换机 / 路由器 / 旁路由」三种模式统一生效：
+
+- **留空**：保持原样，root 无密码（SSH 登录时仍会提示尽快执行 `passwd` 设置密码）；
+- **填写**：构建时用 SHA-256 crypt（`$5$`，与 OpenWrt BusyBox `passwd` 默认算法一致）生成哈希，写入 `package/base-files/files/etc/shadow` 的 root 行；刷机后 SSH / LuCI 的 root 登录密码就是所填的值。固件里只保存哈希，不保存明文；
+- **更安全的做法（推荐公开仓库）**：GitHub 的 `workflow_dispatch` 输入没有密码类型，填在 `root_password` 里的值会以明文记录在运行记录（event payload）中，仓库公开时任何人都能看到。建议在仓库 `Settings → Secrets and variables → Actions` 新建 Secret `ROOT_PASSWORD`，把 `root_password` 留空，工作流会回退使用这个 Secret（两者都有时优先用 `root_password` 输入）；
+- 刷机后要改密码，照常进 LuCI「系统 → 管理权」或 SSH 执行 `passwd` 即可；想改固件的默认密码，重新编译时填新的值。
 
 ## 目录说明
 

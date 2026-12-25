@@ -119,6 +119,10 @@ on:
         description: 'WiFi 密码（可选；留空用 1234567890；至少 8 位）'
         required: false
         type: string
+      root_password:
+        description: 'root 登录密码（可选；留空=保持默认无密码，或使用仓库 Secret ROOT_PASSWORD；填在这里的值会明文记录在运行里，公开仓库建议改用 Secret）'
+        required: false
+        type: string
       version:
         description: '固件版本号（显示在运行名里，默认 25.12.6）'
         required: false
@@ -325,6 +329,36 @@ jobs:
             echo "已集成 Headscale"
           else
             echo "未勾选 Headscale 或非 x86_64 路由器/旁路由，跳过"
+          fi
+
+      # ---------- 4.55 root 登录密码（可选；留空保持默认无密码）----------
+      - name: 设置 root 登录密码（可选）
+        working-directory: openwrt
+        env:
+          ROOT_PASSWORD: ${{ github.event.inputs.root_password || secrets.ROOT_PASSWORD }}
+        run: |
+          if [ -z "$ROOT_PASSWORD" ]; then
+            echo "未填写 root_password（且未配置 Secret ROOT_PASSWORD），保持默认：root 无密码"
+            exit 0
+          fi
+          SHADOW_FILE=package/base-files/files/etc/shadow
+          if [ ! -f "$SHADOW_FILE" ]; then
+            echo "!!! 未找到 $SHADOW_FILE，无法设置 root 密码"
+            exit 1
+          fi
+          # 只把 SHA-256 crypt 哈希写进镜像（$5$，与 OpenWrt BusyBox passwd 默认算法一致），
+          # 密码本身不落盘、不打印。
+          HASH="$(printf '%s\n' "$ROOT_PASSWORD" | openssl passwd -5 -salt "$(openssl rand -hex 8)" -stdin)"
+          if [ -z "$HASH" ]; then
+            echo "!!! root 密码哈希生成失败"
+            exit 1
+          fi
+          sed -i "s|^root:[^:]*:|root:${HASH}:|" "$SHADOW_FILE"
+          if grep -q '^root:\$5\$' "$SHADOW_FILE"; then
+            echo "已设置 root 登录密码（SHA-256 crypt 哈希已写入 /etc/shadow）"
+          else
+            echo "!!! root 密码写入失败"
+            exit 1
           fi
 
       # ---------- 4.6 集成 RustDesk 服务端二进制（可选，仅 x86_64 路由器/旁路由）----------
