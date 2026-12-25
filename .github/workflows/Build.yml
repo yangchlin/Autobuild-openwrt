@@ -222,27 +222,16 @@ jobs:
         run: |
           git clone --depth 1 -b $REPO_BRANCH $REPO_URL openwrt
           cd openwrt
-          # rtp2httpd（IPTV 组播转单播）：x86_64 + 官方源才需要外部 stackia feed（锁 3.18.0 发布打包提交）；
+          # rtp2httpd（IPTV 组播转单播）：x86_64 + 官方源使用自定义 fork（固定 v3.18.0 标签，直接从源码构建）；
           # yangchlin/immortalwrt（ramips 设备）自带该包，不再追加外部源。
           case "$REAL_TARGET" in
             x86_64*)
               case "$SRC" in
-                auto|openwrt) echo 'src-git rtp2httpd https://github.com/stackia/rtp2httpd.git^4842b50b05b348c019f745181b579fb800980f5d' >> feeds.conf.default ;;
+                auto|openwrt) echo 'src-git rtp2httpd https://github.com/yangchlin/rtp2httpd.git;v3.18.0' >> feeds.conf.default ;;
               esac
               ;;
           esac
           ./scripts/feeds update -a
-          case "$REAL_TARGET" in
-            x86_64*)
-              case "$SRC" in
-                auto|openwrt)
-                  # v3.18.0 标签中的 versioned Makefile 仍是旧版，使用发布后更新了版本与哈希的提交
-                  cp feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile
-                  cp feeds/rtp2httpd/openwrt-support/luci-app-rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/luci-app-rtp2httpd/Makefile
-                  ;;
-              esac
-              ;;
-          esac
           ./scripts/feeds install -a
           # x86_64 + 官方源：用 GuNanOvO 的 UPX 压缩版 tailscale 覆盖官方 feed；
           # 配套 LuCI 用 Tokisaki-Galaxy 的最新版（官方 feed 里的版本较旧）。

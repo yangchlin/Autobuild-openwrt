@@ -149,18 +149,11 @@ jobs:
         run: |
           git clone --depth 1 -b $REPO_BRANCH $REPO_URL openwrt
           cd openwrt
-          # openwrt 官方 feed 没有 rtp2httpd，追加外部 stackia feed（锁 3.18.0 发布打包提交）；immortalwrt/yangchlin 自带，不追加
+          # openwrt 官方 feed 没有 rtp2httpd，追加自定义 fork（固定 v3.18.0 标签，源码直接包含多实例与日志汉化）；immortalwrt/yangchlin 自带，不追加
           case "$SRC" in
-            auto|openwrt) echo 'src-git rtp2httpd https://github.com/stackia/rtp2httpd.git^4842b50b05b348c019f745181b579fb800980f5d' >> feeds.conf.default ;;
+            auto|openwrt) echo 'src-git rtp2httpd https://github.com/yangchlin/rtp2httpd.git;v3.18.0' >> feeds.conf.default ;;
           esac
           ./scripts/feeds update -a
-          case "$SRC" in
-            auto|openwrt)
-              # v3.18.0 标签中的 versioned Makefile 仍是旧版，使用发布后更新了版本与哈希的提交
-              cp feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/rtp2httpd/Makefile
-              cp feeds/rtp2httpd/openwrt-support/luci-app-rtp2httpd/Makefile.versioned feeds/rtp2httpd/openwrt-support/luci-app-rtp2httpd/Makefile
-              ;;
-          esac
           ./scripts/feeds install -a
           git clone --depth 1 https://github.com/mrjoechen/luci-theme-carbon.git feeds/luci/themes/luci-theme-carbon
           git clone --depth 1 https://github.com/lawzhougc/luci-theme-vantage.git /tmp/luci-theme-vantage-src

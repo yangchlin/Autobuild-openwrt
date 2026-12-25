@@ -120,7 +120,7 @@ x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app
 - `99-iptv` — 路由器/旁路由的可选 IPTV 组播 + IGMP 默认配置（构建时勾选 `iptv` 才写入；改 `IPTV_IFACE` 启用 igmpproxy 转发）；
 - `files/banner` / `files/apk-cheatsheet.sh` / `files/00-passwordless-root.sh` — 自定义 SSH 登录 banner（mowrt）、中文 apk 提示与 root 密码警告；`files/openwrt_release` / `files/os-release` — 发行版名 mowrt；`files/zzz-mowrt-menu.json` — 纯交换机隐藏「路由 / DHCP / DNS / 防火墙」菜单；`files/20-mtk-wifi-bridge` — 把 MTK WiFi 的 AP 接口自动加入 `br-lan`。
 
-> IPTV 的 `rtp2httpd`：**x86_64** 走第三方 [stackia/rtp2httpd](https://github.com/stackia/rtp2httpd) 外部源，固定 **v3.18.0**（feed 锁定已更新版本化 Makefile 的发布提交 `4842b50`，并同时应用 `rtp2httpd` 与 `luci-app-rtp2httpd` 的 `Makefile.versioned`）；**CR660X / Newifi_D2 / PSG1218 / RT-N56U** 的 immortalwrt 源码自带 `luci-app-rtp2httpd`，不再追加外部源。
+> IPTV 的 `rtp2httpd`：**x86_64** 走自定义 [yangchlin/rtp2httpd](https://github.com/yangchlin/rtp2httpd) 外部源，固定 **v3.18.0** 标签并从源码直接构建，包含 iKuai 多实例与状态页日志汉化等修改；**CR660X / Newifi_D2 / PSG1218 / RT-N56U** 的 immortalwrt 源码通过本地 `packages` / `luci` feed 使用自定义源码，不再追加外部源。
 
 ## 插件清单与添加新插件
 
@@ -174,7 +174,7 @@ x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app
 | `luci-app-autoreboot` | sbwml/openwrt_pkgs | 默认带 |
 | `luci-theme-carbon` / `vantage` | 各自仓库 | 默认带 |
 | `luci-app-vantage` | lawzhougc | 默认带 |
-| `rtp2httpd` + `luci-app-rtp2httpd` | stackia/rtp2httpd（**仅 x86_64**；immortalwrt 源码自带） | 勾 `iptv` |
+| `rtp2httpd` + `luci-app-rtp2httpd` | yangchlin/rtp2httpd 自定义 fork（**x86_64 外部源**；ramips 由本地 packages/luci feed 提供） | 勾 `iptv` |
 | `luci-app-diskman`（+`parted` 覆盖） | lisaac/luci-app-diskman（**仅 x86_64**） | 默认带（路由器/旁路由 `.config` 已启用） |
 | `vlmcsd` + `luci-app-vlmcsd` | yangchlin/Openwrt-vlmcsd（**仅 x86_64**） | 勾 `kms` |
 | `tailscale` + `luci-app-tailscale-community` | GuNanOvO/openwrt-tailscale（UPX 压缩版；x86_64 官方源构建时覆盖 feed，ramips 用 yangchlin/packages fork）+ Tokisaki-Galaxy/luci-app-tailscale-community | 勾 `tailscale`（仅路由器/旁路由；RT-N56U/PSG1218 8MB 自动忽略） |
