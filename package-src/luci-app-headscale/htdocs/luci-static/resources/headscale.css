@@ -345,6 +345,47 @@
   border: 1px solid var(--border-color-low); color: var(--text-color-high);
   overflow-wrap: anywhere; word-break: break-word;
 }
+/* 7.1 Service-detail values: green = active/healthy, red = stopped/disabled/unavailable */
+#maincontent .hs-detail-table {
+  --hs-detail-ok-fg: #15743a;
+  --hs-detail-ok-bg: rgba(22, 163, 74, 0.10);
+  --hs-detail-ok-border: rgba(22, 163, 74, 0.36);
+  --hs-detail-err-fg: #b91c1c;
+  --hs-detail-err-bg: rgba(220, 38, 38, 0.09);
+  --hs-detail-err-border: rgba(220, 38, 38, 0.34);
+}
+:root[data-darkmode="true"] #maincontent .hs-detail-table {
+  --hs-detail-ok-fg: #4ade80;
+  --hs-detail-ok-bg: rgba(34, 197, 94, 0.14);
+  --hs-detail-ok-border: rgba(74, 222, 128, 0.38);
+  --hs-detail-err-fg: #f87171;
+  --hs-detail-err-bg: rgba(248, 113, 113, 0.14);
+  --hs-detail-err-border: rgba(248, 113, 113, 0.40);
+}
+#maincontent .hs-detail-table .hs-detail-val {
+  font-weight: 700;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+#maincontent .hs-detail-table .hs-code.hs-detail-val {
+  display: inline-block; max-width: 100%; box-sizing: border-box;
+  padding: 3px 8px; border-radius: 5px;
+  font-size: 12.5px; font-weight: 700; line-height: 1.45;
+  white-space: nowrap;
+}
+#maincontent .hs-detail-table .hs-tag.hs-detail-val {
+  padding: 3px 10px; border: 1px solid transparent;
+  font-size: 12px; font-weight: 700;
+}
+#maincontent .hs-detail-table .hs-detail-val-ok {
+  color: var(--hs-detail-ok-fg);
+  background: var(--hs-detail-ok-bg);
+  border-color: var(--hs-detail-ok-border);
+}
+#maincontent .hs-detail-table .hs-detail-val-err {
+  color: var(--hs-detail-err-fg);
+  background: var(--hs-detail-err-bg);
+  border-color: var(--hs-detail-err-border);
+}
 #maincontent .hs-sub-meta {
   font-size: 11.5px; color: var(--text-color-medium); margin-top: 2px;
 }
@@ -541,6 +582,7 @@
   #maincontent .hs-form-label { flex: none; }
   #maincontent .hs-panel-head { font-size: 13px; }
   #maincontent .hs-card-main { font-size: 16px; }
+  #maincontent .hs-detail-table .hs-code.hs-detail-val { white-space: normal; }
   #maincontent .hs-panel-body { overflow-x: visible; }
   #maincontent .hs-panel-body .table, #maincontent .hs-panel-body .table tbody {
     display: block; width: 100%;

@@ -87,6 +87,11 @@ function getFwState(fwStatus) {
 	};
 }
 
+/* Highlight service-detail values: green for active/healthy, red for unavailable. */
+function detailValueClass(baseClass, tone) {
+	return baseClass + ' hs-detail-val hs-detail-val-' + (tone === 'ok' ? 'ok' : 'err');
+}
+
 return view.extend({
 	load: function() {
 		return Promise.all([
@@ -387,7 +392,7 @@ return view.extend({
 		]);
 
 		var detailCols = [ _('Item'), _('Value'), _('Details'), _('Action') ];
-		var detailTable = E('table', { 'class': 'table' }, [
+		var detailTable = E('table', { 'class': 'table hs-detail-table' }, [
 			E('tr', { 'class': 'tr table-titles' }, [
 				E('th', { 'class': 'th', 'style': 'width:210px;' }, [ _('Item') ]),
 				E('th', { 'class': 'th' }, [ _('Value') ]),
@@ -399,6 +404,11 @@ return view.extend({
 		function renderDetailRows() {
 			var stStorage = status.storage || {};
 			var stFmt = headscale_ui.formatStorageSummary(stStorage);
+			var svcRunning = headscale_ui.serviceState(status).running;
+			var endpointTone = svcRunning ? 'ok' : 'err';
+			var derpTone = derpEnabled ? 'ok' : 'err';
+			var storageMediaTone = (stStorage.media && stStorage.media !== 'unknown') ? 'ok' : 'err';
+			var versionTone = status.version ? 'ok' : 'err';
 			var syncActionEl = '';
 			if (stFmt.isRam && stStorage.runtime_exists) {
 				syncActionEl = {
@@ -433,7 +443,7 @@ return view.extend({
 			headscale_ui.setTableRows(detailTable, [
 				[
 					E('strong', {}, [ _('LAN Server URL') ]),
-					E('code', { 'class': 'hs-code' }, [ lanUrl ]),
+					E('code', { 'class': detailValueClass('hs-code', endpointTone) }, [ lanUrl ]),
 					E('span', { 'class': 'hs-muted' }, [ _('For devices connecting within home/office local LAN.') ]),
 					{
 						cls: 'cbi-section-actions right',
@@ -449,7 +459,7 @@ return view.extend({
 				],
 				[
 					E('strong', {}, [ _('WAN / Public Server URL') ]),
-					E('code', { 'class': 'hs-code' }, [ wanUrl ]),
+					E('code', { 'class': detailValueClass('hs-code', endpointTone) }, [ wanUrl ]),
 					E('span', { 'class': 'hs-muted' }, [ _('For remote mobile devices via DDNS or Public IP (configure in Settings tab).') ]),
 					{
 						cls: 'cbi-section-actions right',
@@ -465,19 +475,19 @@ return view.extend({
 				],
 				[
 					E('strong', {}, [ _('Listen Address') ]),
-					E('code', { 'class': 'hs-code' }, [ listenAddr ]),
+					E('code', { 'class': detailValueClass('hs-code', endpointTone) }, [ listenAddr ]),
 					E('span', { 'class': 'hs-muted' }, [ _('HTTP coordination bind address') ]),
 					{ cls: 'cbi-section-actions hs-muted', el: '' }
 				],
 				[
 					E('strong', {}, [ _('MagicDNS Base Domain') ]),
-					E('code', { 'class': 'hs-code' }, [ baseDomain ]),
+					E('code', { 'class': detailValueClass('hs-code', endpointTone) }, [ baseDomain ]),
 					E('span', { 'class': 'hs-muted' }, [ _('Internal mesh DNS suffix') ]),
 					{ cls: 'cbi-section-actions hs-muted', el: '' }
 				],
 				[
 					E('strong', {}, [ _('Embedded DERP Relay') ]),
-					E('span', { 'class': headscale_ui.tagClass(derpEnabled ? 'ok' : 'muted') }, [
+					E('span', { 'class': detailValueClass('hs-tag', derpTone) }, [
 						derpEnabled ? _('Enabled') : _('Disabled')
 					]),
 					E('span', { 'class': 'hs-muted' }, [ derpEnabled ? (_('STUN port: ') + stunPort + '/udp') : _('Using public DERP relays') ]),
@@ -486,8 +496,8 @@ return view.extend({
 				[
 					E('strong', {}, [ _('Database Storage') ]),
 					E('div', { 'style': 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;' }, [
-						E('span', { 'class': headscale_ui.tagClass(stFmt.modeTone) }, [ stFmt.modeLabel ]),
-						E('span', { 'class': headscale_ui.tagClass('muted') }, [ stFmt.mediaLabel ])
+						E('span', { 'class': detailValueClass('hs-tag', 'ok') }, [ stFmt.modeLabel ]),
+						E('span', { 'class': detailValueClass('hs-tag', storageMediaTone) }, [ stFmt.mediaLabel ])
 					]),
 					E('span', { 'class': 'hs-muted' }, [
 						stFmt.isRam
@@ -498,7 +508,9 @@ return view.extend({
 				],
 				[
 					E('strong', {}, [ _('Program Version') ]),
-					status.version ? E('code', { 'class': 'hs-code' }, [ status.version ]) : E('span', { 'class': 'hs-muted' }, [ _('Not detected') ]),
+					status.version
+						? E('code', { 'class': detailValueClass('hs-code', versionTone) }, [ status.version ])
+						: E('span', { 'class': detailValueClass('hs-tag', versionTone) }, [ _('Not detected') ]),
 					E('span', { 'class': 'hs-muted' }, [ _('Installed Headscale binary') ]),
 					{ cls: 'cbi-section-actions hs-muted', el: '' }
 				]
