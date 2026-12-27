@@ -199,13 +199,13 @@ return view.extend({
 				E('strong', {}, [ _('Android / HarmonyOS') ]),
 				_('Open Tailscale App -> tap top-right 3-dots menu 3 times to unlock Developer Mode -> tap Change Server.'),
 				E('code', { 'class': 'hs-code' }, [ serverUrl ]),
-				copyBtnCell(serverUrl, _('Server URL copied to clipboard.'), _('Copy URL'))
+				copyBtnCell(serverUrl, _('Server URL copied to clipboard.'), _('Copy'))
 			],
 			[
 				E('strong', {}, [ _('iOS (iPhone / iPad)') ]),
 				_('Open iOS system Settings -> scroll down to Tailscale -> enable "Custom Server" -> paste server URL.'),
 				E('code', { 'class': 'hs-code' }, [ serverUrl ]),
-				copyBtnCell(serverUrl, _('Server URL copied to clipboard.'), _('Copy URL'))
+				copyBtnCell(serverUrl, _('Server URL copied to clipboard.'), _('Copy'))
 			],
 			[
 				E('strong', {}, [ _('Synology / QNAP NAS') ]),

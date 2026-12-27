@@ -454,7 +454,7 @@ return view.extend({
 								'click': function(ev) {
 									headscale_ui.copyText(lanUrl, statusNote, _('LAN Server URL copied to clipboard.'), ev.currentTarget);
 								}
-							}, [ _('Copy URL') ])
+							}, [ _('Copy') ])
 						])
 					}
 				],
@@ -470,7 +470,7 @@ return view.extend({
 								'click': function(ev) {
 									headscale_ui.copyText(wanUrl, statusNote, _('WAN Server URL copied to clipboard.'), ev.currentTarget);
 								}
-							}, [ _('Copy URL') ])
+							}, [ _('Copy') ])
 						])
 					}
 				],
