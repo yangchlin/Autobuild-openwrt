@@ -172,14 +172,13 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
           # 官方源：用 GuNanOvO 的 UPX 压缩版 tailscale 覆盖官方 feed；
-          # 配套 LuCI 用 Tokisaki-Galaxy 的最新版（官方 feed 里的版本较旧）。
+          # 配套 LuCI 用仓库内已完整汉化并修复 RPC 提示的版本（基于 Tokisaki-Galaxy 新版）。
           case "$SRC" in
             auto|openwrt)
               rm -rf feeds/packages/net/tailscale
               cp -r ../package-src/tailscale feeds/packages/net/tailscale
-              git clone --depth 1 https://github.com/Tokisaki-Galaxy/luci-app-tailscale-community.git /tmp/luci-app-tailscale-community-src
               rm -rf feeds/luci/applications/luci-app-tailscale-community
-              cp -r /tmp/luci-app-tailscale-community-src/luci-app-tailscale-community feeds/luci/applications/luci-app-tailscale-community
+              cp -r ../package-src/luci-app-tailscale-community feeds/luci/applications/luci-app-tailscale-community
               ;;
           esac
           git clone --depth 1 https://github.com/mrjoechen/luci-theme-carbon.git feeds/luci/themes/luci-theme-carbon

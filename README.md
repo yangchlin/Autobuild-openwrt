@@ -99,6 +99,17 @@ ImmortalWrt 旧版 LuCI 依赖 `rustdesk-server` 源包，则用本地预编译�
 - 不使用 80/443；对外使用 TCP 8443 和 UDP 3478，家用动态公网 IP 需要 DDNS
 - 纯交换机模式和未勾选 `headscale` 时不加入
 
+## Tailscale LuCI 完整汉化（x86_64 官方源）
+
+x86_64 官方源勾选 `tailscale` 时，工作流会直接使用仓库内的 `package-src/luci-app-tailscale-community`，不再从上游临时克隆覆盖：
+
+- 页面原有的菜单、选项卡、表单、表头、状态、帮助说明和弹窗全部使用中文词条，并重新编译 `community.zh-cn.lmo`
+- 补齐 `Bytes → 字节`、`MagicDNS → MagicDNS 域名解析`、未知区域/不可用等回退文字，以及动态查询的分钟、小时、天等相对时间单位
+- `Tailscale IP / IPv4 / IPv6` 标签改为中文“地址”表述，对端出口节点标记显示为“（出口节点）”
+- RPC 的登录、注销、服务启用、自动配置防火墙错误与状态提示改为中文
+- 防火墙后台任务状态和设置应用脚本的 16 条固定日志改为中文；Tailscale 守护进程自身原始日志、健康检查原文与 CLI stderr 仍为上游英文
+- 已有固件可先用 `tailscale-ui-hotfix` 热修复立即更新界面和词典，无需重刷；重编新固件会自动包含这些改动
+
 ## 定时重启
 
 x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app-autoreboot`（来自 [sbwml/openwrt_pkgs](https://github.com/sbwml/openwrt_pkgs)），刷机后在 LuCI 里找到「定时重启」设置页，可配置每天/每周固定时间自动重启。PSG1218 8MB 版（`PSG1218-8M*.config`）和 RT-N56U 的 6 个配置为省 8MB 闪存空间未预装，需要时在对应 `.config` 里加 `CONFIG_PACKAGE_luci-app-autoreboot=y` 和 `CONFIG_PACKAGE_luci-i18n-autoreboot-zh-cn=y`。
@@ -187,5 +198,5 @@ x86_64 / CR660X / Newifi_D2 与 PSG1218 16MB 版共 12 个配置预装 `luci-app
 | `rtp2httpd` + `luci-app-rtp2httpd` | yangchlin/rtp2httpd 自定义 fork（**x86_64 外部源**；ramips 由本地 packages/luci feed 提供） | 勾 `iptv` |
 | `luci-app-diskman`（+`parted` 覆盖） | lisaac/luci-app-diskman（**仅 x86_64**） | 默认带（路由器/旁路由 `.config` 已启用） |
 | `vlmcsd` + `luci-app-vlmcsd` | yangchlin/Openwrt-vlmcsd（**仅 x86_64**） | 勾 `kms` |
-| `tailscale` + `luci-app-tailscale-community` | GuNanOvO/openwrt-tailscale（UPX 压缩版；x86_64 官方源构建时覆盖 feed，ramips 用 yangchlin/packages fork）+ Tokisaki-Galaxy/luci-app-tailscale-community | 勾 `tailscale`（仅路由器/旁路由；RT-N56U/PSG1218 8MB 自动忽略） |
+| `tailscale` + `luci-app-tailscale-community` | GuNanOvO/openwrt-tailscale（UPX 压缩版；x86_64 官方源构建时覆盖 feed，ramips 用 yangchlin/packages fork）+ 仓库内完整汉化版 `luci-app-tailscale-community`（基于 Tokisaki-Galaxy 新版） | 勾 `tailscale`（仅路由器/旁路由；RT-N56U/PSG1218 8MB 自动忽略） |
 | `headscale` + `luci-app-headscale` | permails/openwrt-headscale + permails/luci-app-headscale（本地包，非 Docker） | 勾 `headscale`（仅 x86_64 路由器/旁路由）；在 LuCI `Settings -> Initial Setup` 填写域名和阿里云 AccessKey 后保存应用，自动执行初始化 |
