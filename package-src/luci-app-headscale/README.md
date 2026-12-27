@@ -154,7 +154,7 @@ rm -rf /tmp/luci-indexcache.* /tmp/luci-modulecache/*
 ## 安全与持久化
 
 - **密钥库隔离**：`/etc/headscale/vault.db` 以 `0600` 权限创建，仅 `root` 可读。
-- **预授权密钥复制**：Headscale 0.29.9 的密钥列表只返回 `hskey-auth-<前缀>-***` 掩码，完整密钥仅在创建时显示一次。应用会把完整密钥保存在本地密钥库，并按前缀恢复完整值供「复制密钥」「复制入网命令」使用；若旧密钥的完整值未保存在本地，界面会提示完整密钥不可用，而不会复制无效的掩码值。旧密钥无法恢复时请重新创建。
+- **预授权密钥复制与删除**：Headscale 0.29.9 的密钥列表只返回 `hskey-auth-<前缀>-***` 掩码，完整密钥仅在创建时显示一次。应用会把完整密钥保存在本地密钥库，并按前缀恢复完整值供「复制密钥」「复制入网命令」使用；若旧密钥的完整值未保存在本地，界面会提示完整密钥不可用，而不会复制无效的掩码值。旧密钥无法恢复时请重新创建。预授权密钥（包括已失效的密钥）可在列表中确认后永久删除。
 - **RPC 保护**：所有 `luci.headscale` 方法均受 `/usr/share/rpcd/acl.d/luci-app-headscale.json` 保护。
 - **闪存寿命**：搭配 [`openwrt-headscale`](https://github.com/permails/openwrt-headscale) 运行时，使用板载闪存或 SD/TF 卡的设备默认以内存模式运行（`/tmp/headscale/db.sqlite`），并通过原子快照持久化，避免持续写入闪存。
 

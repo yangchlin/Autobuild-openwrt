@@ -31,6 +31,7 @@
 					"delete_user",
 					"create_preauthkey",
 					"expire_preauthkey",
+					"delete_preauthkey",
 					"set_acl",
 					"clean_log",
 					"set_firewall",

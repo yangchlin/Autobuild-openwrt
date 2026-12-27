@@ -1975,3 +1975,15 @@ msgstr ""
 
 msgid "The server only returns a masked prefix. Create a new key and copy it immediately."
 msgstr ""
+
+msgid "Delete Pre-Auth Key"
+msgstr ""
+
+msgid "Delete pre-auth key #%s for user \"%s\"? This cannot be undone."
+msgstr ""
+
+msgid "Failed to delete pre-auth key."
+msgstr ""
+
+msgid "Pre-auth key deleted."
+msgstr ""

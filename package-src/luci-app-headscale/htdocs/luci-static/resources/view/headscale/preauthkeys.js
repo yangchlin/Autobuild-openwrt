@@ -36,6 +36,12 @@ var callExpireKey = rpc.declare({
 	params: [ 'user', 'key', 'id' ]
 });
 
+var callDeleteKey = rpc.declare({
+	object: 'luci.headscale',
+	method: 'delete_preauthkey',
+	params: [ 'user', 'key', 'id' ]
+});
+
 var callGetStatus = rpc.declare({
 	object: 'luci.headscale',
 	method: 'get_status',
@@ -231,6 +237,44 @@ return view.extend({
 		]);
 	},
 
+	confirmDeleteKey: function(uName, keyStr, keyId) {
+		var self = this;
+		var errBox = E('div', { 'class': 'hs-modal-box-err', 'style': 'display:none;margin-top:10px;margin-bottom:0;' });
+		ui.showModal(_('Delete Pre-Auth Key'), [
+			E('div', { 'class': 'hs-modal-box-err', 'style': 'margin:0;' }, [
+				_('Delete pre-auth key #%s for user "%s"? This cannot be undone.').format(keyId || keyStr || '-', uName || '-')
+			]),
+			errBox,
+			E('div', { 'class': 'button-row right' }, [
+				E('button', {
+					'class': 'btn cbi-button cbi-button-neutral',
+					'click': ui.hideModal
+				}, [ _('Cancel') ]),
+				E('button', {
+					'class': 'btn cbi-button cbi-button-negative',
+					'click': function(ev) {
+						var btn = ev.currentTarget;
+						btn.disabled = true;
+						btn.textContent = _('Deleting...');
+						callDeleteKey(uName, keyStr, keyId).then(function(res) {
+							if (!res || res.code !== 0)
+								throw new Error((res && res.message) ? res.message : _('Failed to delete pre-auth key.'));
+							ui.hideModal();
+							return self.refreshKeys().then(function() {
+								self.listNote.show(_('Pre-auth key deleted.'), 'ok', 4500);
+							});
+						}).catch(function(err) {
+							btn.disabled = false;
+							btn.textContent = _('Delete');
+							errBox.style.display = '';
+							errBox.textContent = headscale_ui.cleanError(err);
+						});
+					}
+				}, [ _('Delete') ])
+			])
+		]);
+	},
+
 	renderTableRows: function() {
 		var self = this;
 		if (!self.tableElement) return;
@@ -312,17 +356,22 @@ return view.extend({
 					E('span', { 'class': headscale_ui.tagClass('muted') }, [ k.used && !k.reusable ? _('Used') : _('Expired') ]) :
 					E('span', { 'class': headscale_ui.tagClass('ok') }, [ _('Valid') ]);
 
-				var actEl = isExpired ?
-					E('span', { 'class': 'hs-muted' }, [ _('No action') ]) :
-					E('div', { 'class': 'hs-actions-wrap' }, [
-						E('button', {
-							'class': 'btn cbi-button cbi-button-remove',
-							'click': function(ev) {
-								ev.preventDefault();
-								self.confirmExpireKey(uName, keyStr, k.id != null ? k.id.toString() : '');
-							}
-						}, [ _('Expire') ])
-					]);
+				var actEl = E('div', { 'class': 'hs-actions-wrap' }, [
+					!isExpired ? E('button', {
+						'class': 'btn cbi-button cbi-button-remove',
+						'click': function(ev) {
+							ev.preventDefault();
+							self.confirmExpireKey(uName, keyStr, k.id != null ? k.id.toString() : '');
+						}
+					}, [ _('Expire') ]) : '',
+					E('button', {
+						'class': 'btn cbi-button cbi-button-remove',
+						'click': function(ev) {
+							ev.preventDefault();
+							self.confirmDeleteKey(uName, keyStr, k.id != null ? k.id.toString() : '');
+						}
+					}, [ _('Delete') ])
+				]);
 
 				rows.push([
 					{ cls: 'center', el: k.id != null ? String(k.id) : E('span', { 'class': 'hs-muted' }, [ _('N/A') ]) },

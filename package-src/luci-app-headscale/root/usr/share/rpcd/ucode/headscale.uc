@@ -783,6 +783,64 @@ const methods = {
 		}
 	},
 
+	delete_preauthkey: {
+		args: {
+			user_name: '',
+			user: '',
+			name: '',
+			key: '',
+			id: ''
+		},
+		call: function(req) {
+			if (!is_headscale_running())
+				return { code: 1, message: 'Headscale service is stopped. Please start the service first.' };
+
+			const user_name = req.args.user_name || req.args.user || req.args.name || '';
+			const key_val = req.args.key || '';
+			let kid = req.args.id || key_val;
+
+			if (!kid)
+				return { code: 1, message: 'Missing key or id argument' };
+
+			if (!match('' + kid, /^[0-9]+$/)) {
+				let found_id = '';
+				const attempts = [];
+				if (user_name)
+					push(attempts, ['preauthkeys', 'list', '-u', user_name, '-o', 'json']);
+				push(attempts, ['preauthkeys', 'list', '-o', 'json']);
+
+				for (let i = 0; i < length(attempts); i++) {
+					const k_res = run_headscale(attempts[i], false);
+					const k_list = (k_res.code === 0) ? parse_json_safe(k_res.stdout, []) : [];
+					if (type(k_list) === 'array') {
+						for (let j = 0; j < length(k_list); j++) {
+							const k = k_list[j];
+							if (k && k.key === key_val && k.id != null) {
+								found_id = '' + k.id;
+								break;
+							}
+						}
+					}
+					if (found_id)
+						break;
+				}
+				kid = found_id;
+			}
+
+			if (kid && match('' + kid, /^[0-9]+$/)) {
+				const res = run_headscale(['preauthkeys', 'delete', '--id', '' + kid], true);
+				if (res.code === 0)
+					maybe_sync_ram_db();
+				return { code: res.code, message: res.stdout };
+			}
+
+			return {
+				code: 1,
+				message: 'Key numeric ID could not be determined: ' + key_val
+			};
+		}
+	},
+
 	get_acl: {
 		call: function() {
 			let content = '';

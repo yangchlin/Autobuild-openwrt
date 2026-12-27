@@ -2353,3 +2353,15 @@ msgstr "完整密钥不可用"
 
 msgid "The server only returns a masked prefix. Create a new key and copy it immediately."
 msgstr "服务器仅返回脱敏前缀，无法恢复完整密钥。请重新创建密钥，并在生成后立即复制。"
+
+msgid "Delete Pre-Auth Key"
+msgstr "删除预授权密钥"
+
+msgid "Delete pre-auth key #%s for user \"%s\"? This cannot be undone."
+msgstr "确定要永久删除预授权密钥 #%s（用户「%s」）吗？此操作无法撤销。"
+
+msgid "Failed to delete pre-auth key."
+msgstr "删除预授权密钥失败。"
+
+msgid "Pre-auth key deleted."
+msgstr "预授权密钥已删除。"
