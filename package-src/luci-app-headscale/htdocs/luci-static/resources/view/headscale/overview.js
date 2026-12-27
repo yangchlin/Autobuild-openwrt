@@ -88,8 +88,9 @@ function getFwState(fwStatus) {
 }
 
 /* Highlight service-detail values: green for active/healthy, red for unavailable. */
-function detailValueClass(baseClass, tone) {
-	return baseClass + ' hs-detail-val hs-detail-val-' + (tone === 'ok' ? 'ok' : 'err');
+function detailValueClass(baseClass, tone, extraClass) {
+	return baseClass + ' hs-detail-val hs-detail-val-' + (tone === 'ok' ? 'ok' : 'err') +
+		(extraClass ? ' ' + extraClass : '');
 }
 
 return view.extend({
@@ -443,7 +444,7 @@ return view.extend({
 			headscale_ui.setTableRows(detailTable, [
 				[
 					E('strong', {}, [ _('LAN Server URL') ]),
-					E('code', { 'class': detailValueClass('hs-code', endpointTone) }, [ lanUrl ]),
+					E('code', { 'class': detailValueClass('hs-code', endpointTone, 'hs-detail-url') }, [ lanUrl ]),
 					E('span', { 'class': 'hs-muted' }, [ _('For devices connecting within home/office local LAN.') ]),
 					{
 						cls: 'cbi-section-actions right',
@@ -459,7 +460,7 @@ return view.extend({
 				],
 				[
 					E('strong', {}, [ _('WAN / Public Server URL') ]),
-					E('code', { 'class': detailValueClass('hs-code', endpointTone) }, [ wanUrl ]),
+					E('code', { 'class': detailValueClass('hs-code', endpointTone, 'hs-detail-url') }, [ wanUrl ]),
 					E('span', { 'class': 'hs-muted' }, [ _('For remote mobile devices via DDNS or Public IP (configure in Settings tab).') ]),
 					{
 						cls: 'cbi-section-actions right',

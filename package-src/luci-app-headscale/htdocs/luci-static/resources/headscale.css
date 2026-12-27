@@ -350,9 +350,11 @@
   --hs-detail-ok-fg: #15743a;
   --hs-detail-ok-bg: rgba(22, 163, 74, 0.10);
   --hs-detail-ok-border: rgba(22, 163, 74, 0.36);
+  --hs-detail-ok-solid: #15743a;
   --hs-detail-err-fg: #b91c1c;
   --hs-detail-err-bg: rgba(220, 38, 38, 0.09);
   --hs-detail-err-border: rgba(220, 38, 38, 0.34);
+  --hs-detail-err-solid: #b91c1c;
 }
 :root[data-darkmode="true"] #maincontent .hs-detail-table {
   --hs-detail-ok-fg: #4ade80;
@@ -385,6 +387,20 @@
   color: var(--hs-detail-err-fg);
   background: var(--hs-detail-err-bg);
   border-color: var(--hs-detail-err-border);
+}
+/* Make the LAN/WAN access URLs unmistakable: solid red/green badges with white text. */
+#maincontent .hs-detail-table .hs-code.hs-detail-val.hs-detail-url {
+  padding: 4px 10px; border-radius: 6px;
+  font-size: 13px; font-weight: 700;
+  color: #ffffff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+}
+#maincontent .hs-detail-table .hs-code.hs-detail-val.hs-detail-url.hs-detail-val-ok {
+  background: var(--hs-detail-ok-solid);
+  border-color: var(--hs-detail-ok-solid);
+}
+#maincontent .hs-detail-table .hs-code.hs-detail-val.hs-detail-url.hs-detail-val-err {
+  background: var(--hs-detail-err-solid);
+  border-color: var(--hs-detail-err-solid);
 }
 #maincontent .hs-sub-meta {
   font-size: 11.5px; color: var(--text-color-medium); margin-top: 2px;
