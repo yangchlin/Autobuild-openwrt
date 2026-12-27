@@ -1,147 +1,148 @@
 # luci-app-headscale
 
-OpenWrt LuCI management application for the [Headscale](https://github.com/juanfont/headscale) control server, powered by the companion [`openwrt-headscale`](https://github.com/permails/openwrt-headscale) daemon package.
+用于 [Headscale](https://github.com/juanfont/headscale) 控制服务器的 OpenWrt LuCI 管理应用，由配套的 [`openwrt-headscale`](https://github.com/permails/openwrt-headscale) 守护进程软件包提供后端支持。
 
-> **Required Backend Package:** This LuCI application manages UCI configuration, `ubus` RPC actions, and the Web UI for [`openwrt-headscale`](https://github.com/permails/openwrt-headscale) (`+headscale`), which provides the `headscale` binary, `procd` init lifecycle, `config.yaml` generator, and hardware storage detection / RAM flash-protection engine.
+> **必需的后端软件包：** 本 LuCI 应用负责管理 [`openwrt-headscale`](https://github.com/permails/openwrt-headscale)（`+headscale`）的 UCI 配置、`ubus` RPC 操作及 Web 界面。后端软件包提供 `headscale` 可执行文件、`procd` 生命周期管理、`config.yaml` 生成器，以及硬件存储介质检测与内存运行闪存保护机制。
 
 ---
 
-## Overview & Architecture
+## 概述与架构
 
-Designed for OpenWrt 24.10 / 25.x+ (`apk` and `opkg` compatible) using LuCI client-side JS views, static CSS preloaded in `<head>` via `menu.d` (zero unstyled flash / FOUC), and a native `ucode` RPCD backend.
+面向 OpenWrt 24.10 / 25.x+ 设计（同时兼容 `apk` 与 `opkg`），采用 LuCI 客户端 JavaScript 视图；静态 CSS 通过 `menu.d` 预载入 `<head>`，避免页面出现无样式闪烁（FOUC）；后端使用原生 `ucode` RPCD 服务。
 
 ```
 +-----------------------------------------------------------------------+
-|                    Client Browser (LuCI JS + CSS)                     |
-|   Views: Overview, Settings, Nodes, Users, PreAuthKeys, ACL, Log      |
+|                     客户端浏览器（LuCI JS + CSS）                     |
+|          页面：概览、设置、节点、用户、预授权密钥、ACL、日志          |
 +----------------------------------+------------------------------------+
-                                   | ubus JSON-RPC
-                                   v
+                                  | ubus JSON-RPC
+                                  v
 +-----------------------------------------------------------------------+
-|               OpenWrt RPCD (`luci.headscale` via ucode)               |
-|           (/usr/share/rpcd/ucode/headscale.uc & acl.d JSON)           |
+|            OpenWrt RPCD（通过 ucode 提供 luci.headscale）             |
+|         （/usr/share/rpcd/ucode/headscale.uc 与 acl.d JSON）          |
 +--------------------+-------------------------------+------------------+
                      |                               |
                      v                               v
 +---------------------------------------+   +---------------------------+
-|         openwrt-headscale             |   |      OpenWrt Procd        |
-| /etc/init.d/headscale & headscale.sh  |   |   & Firewall4 (nftables)  |
-| (Storage Probe, RAM/Direct Sync, CLI) |   |   (/etc/config/firewall)  |
-+--------------------+------------------+   +---------------------------+
+|           openwrt-headscale           |   |       OpenWrt Procd       |
+| /etc/init.d/headscale 与 headscale.sh |   | 与 Firewall4（nftables）  |
+|    （存储探测、RAM/直写同步、CLI）    |   | （/etc/config/firewall）  |
++---------------------------------------+   +---------------------------+
                      |
         +------------+------------+
         v                         v
 +-------------------+   +-------------------------------+
-| Persistent Vault  |   |     SQLite Database           |
-| /etc/headscale/   |   |  RAM (/tmp) <-> Persist Disk  |
-|     vault.db      |   |  (managed by openwrt-headscale)|
+|   持久化密钥库    |   |         SQLite 数据库         |
+|  /etc/headscale/  |   |  内存（/tmp）<-> 持久化磁盘   |
+|     vault.db      |   | （由 openwrt-headscale 管理） |
 +-------------------+   +-------------------------------+
 ```
 
 ---
 
-## Key Features
+## 核心功能
 
-### 1. Native `ucode` RPCD Backend & Direct RPC Operations
-- **`ucode` Service Object (`luci.headscale`)**: Replaces legacy shell RPCD scripts with `/usr/share/rpcd/ucode/headscale.uc` (`rpcd-mod-ucode`), enforcing strict `read` / `write` `acl.d` permission separation and non-blocking execution with timeouts.
-- **Immediate Cluster Actions**: Node, User, Pre-Auth Key, and ACL edits execute immediately via `ubus` RPC against the live Headscale daemon, while **Settings** uses standard OpenWrt UCI `Save & Apply`.
+### 1. 原生 `ucode` RPCD 后端与直接 RPC 操作
+- **`ucode` 服务对象（`luci.headscale`）**：使用 `/usr/share/rpcd/ucode/headscale.uc`（`rpcd-mod-ucode`）替代旧版 Shell RPCD 脚本，严格执行 `acl.d` 的只读/写入权限隔离，并以带超时的非阻塞方式执行。
+- **集群操作即时生效**：节点、用户、预授权密钥和 ACL 的修改通过 `ubus` RPC 立即作用于运行中的 Headscale 守护进程；**设置**页则沿用 OpenWrt 标准 UCI 的「保存并应用」流程。
 
-### 2. Flash Protection & Smart Storage Integration (`openwrt-headscale`)
-- Integrates with [`openwrt-headscale`](https://github.com/permails/openwrt-headscale)'s `/usr/share/headscale/headscale.sh probe` and `/etc/init.d/headscale sync_db` (with graceful fallback when paired with older daemon versions).
-- **Automatic Hardware Media Awareness**: Displays detected underlying media in **Overview → Database Storage** and **Settings → Database & Storage**:
-  - **Embedded Flash (`UBIFS` / `JFFS2` / `MTD`) & SD/TF Cards**: Automatically operated by `openwrt-headscale` in **Aggressive RAM Mode** (`/tmp/headscale/db.sqlite` in `tmpfs`), preventing heartbeat wear while keeping atomic `.tmp` + `.bak` snapshots.
-  - **Built-in eMMC, USB Storage, & HDD / SSD / NVMe**: Automatically operated in **Direct Disk I/O Mode**.
-- **One-Click & Auto Persistence**: Provides manual **Sync Database Now** controls in the UI, customizable `sqlite_path` (e.g., `/mnt/sda1/headscale/db.sqlite`), `storage_mode` override (`Auto Detect` / `Aggressive RAM Mode` / `Direct Disk I/O`), and automatic post-mutation persistence after creating/modifying users, keys, or nodes.
+### 2. 闪存保护与智能存储集成（`openwrt-headscale`）
+- 与 [`openwrt-headscale`](https://github.com/permails/openwrt-headscale) 的 `/usr/share/headscale/headscale.sh probe` 和 `/etc/init.d/headscale sync_db` 集成；搭配较旧版本的守护进程时也能优雅降级。
+- **自动识别硬件存储介质**：在**概览 → 数据库存储**与**设置 → 数据库与存储**中显示检测到的底层存储介质：
+  - **板载闪存（`UBIFS` / `JFFS2` / `MTD`）及 SD/TF 卡**：由 `openwrt-headscale` 自动以**激进 RAM 模式**运行（数据库位于 `tmpfs` 的 `/tmp/headscale/db.sqlite`），避免心跳写入磨损闪存，同时保留 `.tmp` + `.bak` 原子快照。
+  - **板载 eMMC、USB 存储及机械硬盘 / SSD / NVMe**：自动以**直接读写磁盘模式**运行。
+- **一键同步与自动持久化**：界面提供手动**立即同步数据库到闪存**控件，支持自定义 `sqlite_path`（例如 `/mnt/sda1/headscale/db.sqlite`）、覆盖 `storage_mode`（`自动检测（推荐）` / `激进 RAM 模式（保护闪存 / SD 卡）` / `直接读写磁盘（eMMC / U 盘 / 硬盘）`），并在创建或修改用户、密钥、节点后自动持久化。
 
-### 3. Unified Pearl-White Design System & Zero-FOUC Loading
-- Static stylesheet [`headscale.css`](htdocs/luci-static/resources/headscale.css) injected directly in `<head>` via `menu.d` `"css"` entries with responsive breakpoints, light/dark CSS variables, inline semantic status banners, and full `zh_Hans` localization.
+### 3. 统一珍珠白设计体系与零 FOUC 加载
+- 静态样式表 [`headscale.css`](htdocs/luci-static/resources/headscale.css) 通过 `menu.d` 的 `"css"` 条目直接注入 `<head>`，内置响应式断点、亮/暗色 CSS 变量、内联语义状态提示条以及完整的 `zh_Hans` 简体中文本地化。
+- 概览页「服务详情与接入端点」的**当前值**采用醒目的语义配色：文字加粗，并配有淡色背景和描边；**绿色**表示正常、已启用或可用，**红色**表示服务未运行、功能已禁用、不可用或未检测到。
 
-### 4. Full Headscale Control Plane Management
-- **Overview**: Service controls (`Start` / `Stop` / `Restart`), cluster metrics, LAN/WAN URLs, live WAN firewall (`fw4` / `fw3`) rule probing & one-click toggle, and storage sync status.
-- **Settings**: Tabbed UCI configuration for Initial Setup (Headscale domain, HTTPS port, ACME email, MagicDNS base domain and Aliyun DNS AccessKey for automatic `headscale-setup`), General, IP Allocation (`v4`/`v6`), MagicDNS, Embedded & Public DERP Relays, TLS Certificates (`uhttpd`/`nginx` auto-detection), and Database & Storage.
-- **Nodes, Users & Pre-Auth Keys**: Live node telemetry, inline rename, subnet/exit-node route approval, expiry/deletion, user namespace CRUD, and an isolated `/etc/headscale/vault.db` (`0600`) retaining full plaintext pre-auth tokens and enrollment commands.
-- **ACL Policy, Logs & Setup Guide**: HuJSON visual policy editor + raw syntax validation (`headscale policy check`), daemon log viewer (`/var/log/headscale/headscale.log` with `logread` fallback), and multi-platform client onboarding instructions.
+### 4. 完整的 Headscale 控制面管理
+- **概览**：服务控制（启动 / 停止 / 重启）、集群指标、LAN/WAN 接入地址、WAN 防火墙（`fw4` / `fw3`）实时规则探测与一键开关、存储同步状态，以及「当前值」红/绿状态高亮。
+- **设置**：分页式 UCI 配置，涵盖初始设置（用于自动运行 `headscale-setup` 的 Headscale 域名、HTTPS 端口、ACME 邮箱、MagicDNS 基础域名和阿里云 DNS AccessKey）、常规、IP 分配（`v4`/`v6`）、MagicDNS、内置与公共 DERP 中继、TLS 证书（自动检测 `uhttpd`/`nginx`）以及数据库与存储。
+- **节点、用户与预授权密钥**：实时节点遥测、行内重命名、子网路由/出口节点批准、过期时间设置与删除、用户命名空间增删改查，以及独立的 `/etc/headscale/vault.db`（权限 `0600`），完整保留明文预授权令牌与接入命令。
+- **ACL 策略、日志与接入向导**：HuJSON 可视化策略编辑器与原始文本语法校验（`headscale policy check`）、守护进程日志查看器（`/var/log/headscale/headscale.log`，不可用时回退到 `logread`），以及多平台客户端接入说明。
 
 ---
 
-## Directory Structure
+## 目录结构
 
 ```
 luci-app-headscale/
-├── Makefile                                       # OpenWrt LuCI package recipe
+├── Makefile                                       # OpenWrt LuCI 软件包构建规则
 ├── htdocs/luci-static/resources/
-│   ├── headscale.css                              # Shared scoped stylesheet (preloaded in <head>)
-│   ├── headscale_ui.js                            # Shared UI helpers, DOM formatters & CSS fallback
-│   └── view/headscale/                            # LuCI JavaScript views
-│       ├── overview.js                            # Telemetry, service control, firewall & storage status
-│       ├── settings.js                            # UCI settings & Database/Storage tab
-│       ├── nodes.js                               # Node management & route approval
-│       ├── users.js                               # User namespace CRUD
-│       ├── preauthkeys.js                         # Pre-auth key creation & plaintext vault
-│       ├── acls.js                                # Visual & Raw HuJSON ACL editor
-│       ├── log.js                                 # Real-time daemon log viewer
-│       └── guide.js                               # Client onboarding guide
+│   ├── headscale.css                              # 共享作用域样式表（预载入 <head>）
+│   ├── headscale_ui.js                            # 共享 UI 辅助函数、DOM 格式化工具与 CSS 回退
+│   └── view/headscale/                            # LuCI JavaScript 视图
+│       ├── overview.js                            # 遥测、服务控制、防火墙与存储状态
+│       ├── settings.js                            # UCI 设置与数据库/存储配置页
+│       ├── nodes.js                               # 节点管理与路由批准
+│       ├── users.js                               # 用户命名空间增删改查
+│       ├── preauthkeys.js                         # 预授权密钥创建与明文密钥库
+│       ├── acls.js                                # 可视化与原始 HuJSON ACL 编辑器
+│       ├── log.js                                 # 守护进程实时日志查看器
+│       └── guide.js                               # 客户端接入向导
 ├── po/
-│   ├── templates/headscale.pot                    # Translation template
-│   └── zh_Hans/headscale.po                       # Simplified Chinese translations
+│   ├── templates/headscale.pot                    # 翻译模板
+│   └── zh_Hans/headscale.po                       # 简体中文翻译
 └── root/
-    ├── etc/uci-defaults/80_luci-app-headscale     # UCI option migration on upgrade/install
+    ├── etc/uci-defaults/80_luci-app-headscale     # 升级/安装时的 UCI 选项迁移
     └── usr/share/
-        ├── luci/menu.d/luci-app-headscale.json    # LuCI routes & static CSS declarations
+        ├── luci/menu.d/luci-app-headscale.json    # LuCI 路由与静态 CSS 声明
         └── rpcd/
-            ├── acl.d/luci-app-headscale.json      # Split read/write ubus & file ACLs
-            └── ucode/headscale.uc                 # ucode RPCD backend (`luci.headscale`)
+            ├── acl.d/luci-app-headscale.json      # 分离的 ubus 读写权限与文件访问控制
+            └── ucode/headscale.uc                 # ucode RPCD 后端（`luci.headscale`）
 ```
 
 ---
 
-## Dependencies & Requirements
+## 依赖与系统要求
 
-- **Target System**: OpenWrt 24.10 / 25.x / SNAPSHOT (works with both `apk` and `opkg`).
-- **Architecture Note**: Although `luci-app-headscale` itself is `all`-arch, its required `headscale` backend ([`openwrt-headscale`](https://github.com/permails/openwrt-headscale)) **does NOT support 32-bit `mips` / `mipsel` (`mipsel_24kc`, e.g., MT7621)** due to upstream `modernc.org/libc` SQLite constraints. Use `x86_64` or `aarch64` targets.
-- **Package Dependencies (`LUCI_DEPENDS`)**:
-  - `headscale` (from companion repo [`openwrt-headscale`](https://github.com/permails/openwrt-headscale))
+- **目标系统**：OpenWrt 24.10 / 25.x / SNAPSHOT（同时兼容 `apk` 和 `opkg`）。
+- **架构说明**：虽然 `luci-app-headscale` 本身是 `all` 架构，但其必需的 `headscale` 后端（[`openwrt-headscale`](https://github.com/permails/openwrt-headscale)）受上游 `modernc.org/libc` 的 SQLite 实现限制，**不支持 32 位 `mips` / `mipsel`（`mipsel_24kc`，例如 MT7621）**。请使用 `x86_64` 或 `aarch64` 目标平台。
+- **软件包依赖（`LUCI_DEPENDS`）**：
+  - `headscale`（来自配套仓库 [`openwrt-headscale`](https://github.com/permails/openwrt-headscale)）
   - `luci-base`
   - `rpcd-mod-ucode`
 
 ---
 
-## Build & Installation
+## 构建与安装
 
-### Building from OpenWrt SDK / Buildroot
+### 从 OpenWrt SDK / Buildroot 构建
 
-1. Clone both repositories into your OpenWrt source tree:
+1. 将两个仓库克隆到 OpenWrt 源码树中：
    ```bash
    cd /path/to/openwrt
    git clone https://github.com/permails/openwrt-headscale.git package/headscale
    git clone https://github.com/permails/luci-app-headscale.git package/luci-app-headscale
    ```
 
-2. Update feeds and select both packages in `menuconfig`:
+2. 更新软件源，并在 `menuconfig` 中选中这两个软件包：
    ```bash
    ./scripts/feeds update -a
    ./scripts/feeds install -a
    make menuconfig
    ```
-   Select:
-   - `Network -> VPN -> headscale` (`<*>`)
-   - `LuCI -> 3. Applications -> luci-app-headscale` (`<*>`)
+   选择：
+   - `Network -> VPN -> headscale`（`<*>`）
+   - `LuCI -> 3. Applications -> luci-app-headscale`（`<*>`）
 
-3. Compile:
+3. 编译：
    ```bash
    make package/headscale/compile V=s
    make package/luci-app-headscale/compile V=s
    ```
 
-### Manual Installation on Target Device
+### 在目标设备上手动安装
 
-Install `headscale` first (or together) on OpenWrt via `apk` or `opkg`:
+请先在 OpenWrt 上通过 `apk` 或 `opkg` 安装 `headscale`（也可以与 LuCI 应用一起安装）：
 
 ```bash
-# OpenWrt 25.x+ (apk)
+# OpenWrt 25.x+（apk）
 apk add --allow-untrusted headscale-*.apk luci-app-headscale-*.apk
 
-# OpenWrt 24.10 and earlier (opkg)
+# OpenWrt 24.10 及更早版本（opkg）
 opkg install headscale_*.ipk luci-app-headscale_*.ipk
 
 /etc/init.d/rpcd restart
@@ -150,17 +151,17 @@ rm -rf /tmp/luci-indexcache.* /tmp/luci-modulecache/*
 
 ---
 
-## Security & Persistence
+## 安全与持久化
 
-- **Key Vault Isolation**: `/etc/headscale/vault.db` is created with `0600` permissions (readable only by `root`).
-- **RPC Protection**: All `luci.headscale` methods are guarded by `/usr/share/rpcd/acl.d/luci-app-headscale.json`.
-- **Flash Endurance**: When running with [`openwrt-headscale`](https://github.com/permails/openwrt-headscale), routers on embedded flash or SD/TF cards default to RAM execution (`/tmp/headscale/db.sqlite`) with atomic persistent snapshots, avoiding continuous flash wear.
+- **密钥库隔离**：`/etc/headscale/vault.db` 以 `0600` 权限创建，仅 `root` 可读。
+- **RPC 保护**：所有 `luci.headscale` 方法均受 `/usr/share/rpcd/acl.d/luci-app-headscale.json` 保护。
+- **闪存寿命**：搭配 [`openwrt-headscale`](https://github.com/permails/openwrt-headscale) 运行时，使用板载闪存或 SD/TF 卡的设备默认以内存模式运行（`/tmp/headscale/db.sqlite`），并通过原子快照持久化，避免持续写入闪存。
 
 ---
 
-## Author, Companion Repo & License
+## 作者、配套仓库与许可证
 
-- **Author & Maintainer**: permails <logo@permails.com>
-- **Companion Daemon Package**: [`openwrt-headscale`](https://github.com/permails/openwrt-headscale)
-- **Repository**: [https://github.com/permails/luci-app-headscale](https://github.com/permails/luci-app-headscale)
-- **License**: Apache License, Version 2.0 (`Apache-2.0`)
+- **作者与维护者**：permails <logo@permails.com>
+- **配套守护进程软件包**：[`openwrt-headscale`](https://github.com/permails/openwrt-headscale)
+- **项目仓库**：[https://github.com/permails/luci-app-headscale](https://github.com/permails/luci-app-headscale)
+- **许可证**：Apache License 2.0（`Apache-2.0`）
