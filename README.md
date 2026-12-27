@@ -88,7 +88,7 @@ ImmortalWrt 旧版 LuCI 依赖 `rustdesk-server` 源包，则用本地预编译�
 
 ## Headscale 自建 Tailscale 控制面（x86_64，LuCI，无 Docker）
 
-在 x86_64 运行工作流时勾选 `headscale`（仅路由器/旁路由），构建时会加入 `headscale`（0.29.8）、`luci-app-headscale` 和 ACME（阿里云 DNS-01）相关包；不勾选则不编译。不依赖 Docker：
+在 x86_64 运行工作流时勾选 `headscale`（仅路由器/旁路由），构建时会加入 `headscale`（0.29.9）、`luci-app-headscale` 和 ACME（阿里云 DNS-01）相关包；不勾选则不编译。不依赖 Docker：
 
 - 包源码在 `package-src/headscale`、`package-src/luci-app-headscale`
 - 刷机后 SSH 运行 `/usr/sbin/headscale-setup`，按提示输入域名、高位端口（默认 8443）、阿里云 DNS AccessKey 和邮箱；脚本会自动申请证书、配置 Headscale、内置 DERP 和防火墙

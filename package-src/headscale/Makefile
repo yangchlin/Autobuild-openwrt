@@ -7,12 +7,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=headscale
-PKG_VERSION:=0.29.8
+PKG_VERSION:=0.29.9
 PKG_RELEASE:=1
 
 PKG_SOURCE:=v$(PKG_VERSION).zip
 PKG_SOURCE_URL:=https://proxy.golang.org/github.com/juanfont/headscale/@v
-PKG_HASH:=51bcf5a73309190a115e3817567a0cf6eda9728703cddcd43489517e9d7c8800
+PKG_HASH:=4df221cda0fc576e561ad9b278d715a9b479d645d5e1802f010afab06bea077e
 
 # 上游以 Go module zip 发布，解压后需要去掉 github.com/juanfont 前缀
 PKG_UNPACK=unzip -q -d $(PKG_BUILD_DIR) $(DL_DIR)/$(PKG_SOURCE) && cp -a $(PKG_BUILD_DIR)/github.com/juanfont/headscale@v$(PKG_VERSION)/. $(PKG_BUILD_DIR)/ && rm -rf $(PKG_BUILD_DIR)/github.com
