@@ -101,6 +101,18 @@ function maskKey(key) {
 	return prefix + rest.substring(0, 6) + '****************' + rest.substring(rest.length - 5);
 }
 
+function isMaskedKey(key) {
+	return typeof(key) === 'string' && /\*+$/.test(key);
+}
+
+function getKeyPrefix(key) {
+	return String(key || '').replace(/-?\*+$/, '');
+}
+
+function isCompleteKey(key) {
+	return typeof(key) === 'string' && key.length > 0 && !isMaskedKey(key);
+}
+
 function isExpiredKey(t) {
 	var d = parseTimestamp(t);
 	if (!d) return false;
@@ -115,7 +127,7 @@ function renderYesNoTag(val, activeTone) {
 
 return view.extend({
 	rawKeys: [],
-	recentlyGeneratedKeys: {},
+	recentlyGeneratedKeys: [],
 	tableElement: null,
 	countPill: null,
 	h2Badge: null,
@@ -251,14 +263,31 @@ return view.extend({
 				var isExpired = isExpiredKey(k.expiration) || (!k.reusable && k.used);
 				var expText = formatDateTime(k.expiration);
 
-				var fullGenKey = k.full_key || self.recentlyGeneratedKeys[keyId] || self.recentlyGeneratedKeys[keyStr];
-				var copyTarget = fullGenKey || keyStr;
-				var isValidKey = !!(copyTarget && copyTarget.length > 0);
+				var maskedListing = isMaskedKey(keyStr);
+				var fullGenKey = isCompleteKey(k.full_key) ? k.full_key : '';
+				if (!fullGenKey) {
+					var maskedPrefix = getKeyPrefix(keyStr);
+					for (var ri = 0; ri < self.recentlyGeneratedKeys.length; ri++) {
+						var recentKey = self.recentlyGeneratedKeys[ri];
+						if (!isCompleteKey(recentKey))
+							continue;
+						if (recentKey === keyStr || (maskedListing && recentKey.indexOf(maskedPrefix + '-') === 0)) {
+							fullGenKey = recentKey;
+							break;
+						}
+					}
+				}
+				if (!fullGenKey && !maskedListing && isCompleteKey(keyStr))
+					fullGenKey = keyStr;
+
+				var copyTarget = isCompleteKey(fullGenKey) ? fullGenKey : '';
+				var isValidKey = copyTarget.length > 0;
 				var joinCmd = isValidKey ? ('tailscale up --login-server ' + serverUrl + ' --auth-key ' + copyTarget) : '';
 
 				var keyDisplayCell = E('div', { 'style': 'display:flex;flex-direction:column;gap:6px;' }, [
 					E('div', { 'class': 'hs-tag-group' }, [
-						fullGenKey ? E('span', { 'class': headscale_ui.tagClass('ok') }, [ fullKeyBadgeLabel ]) : '',
+						isValidKey ? E('span', { 'class': headscale_ui.tagClass('ok') }, [ fullKeyBadgeLabel ]) : '',
+						maskedListing && !isValidKey ? E('span', { 'class': headscale_ui.tagClass('warn') }, [ _('Full Key Unavailable') ]) : '',
 						E('code', { 'class': 'hs-code' }, [ maskKey(fullGenKey || keyStr) ])
 					]),
 					isValidKey ? E('div', { 'class': 'hs-actions-wrap', 'style': 'justify-content:flex-start;' }, [
@@ -274,7 +303,9 @@ return view.extend({
 								headscale_ui.copyText(joinCmd, self.listNote, _('Join command copied to clipboard.'), ev.currentTarget);
 							}
 						}, [ copyCmdLabel ])
-					]) : ''
+					]) : (maskedListing ? E('span', { 'class': 'hs-muted' }, [
+						_('The server only returns a masked prefix. Create a new key and copy it immediately.')
+					]) : '')
 				]);
 
 				var statusBadge = isExpired ?
@@ -416,7 +447,9 @@ return view.extend({
 					throw new Error((res && res.message) ? res.message : _('Failed to generate pre-auth key.'));
 				var fullKey = res.full_key || res.key || '';
 				if (fullKey) {
-					self.recentlyGeneratedKeys[fullKey] = fullKey;
+					self.recentlyGeneratedKeys = [ fullKey ].concat(self.recentlyGeneratedKeys.filter(function(item) {
+						return item !== fullKey;
+					})).slice(0, 20);
 					var serverUrl = uci.get('headscale', 'server', 'server_url') || 'http://192.168.1.1:8188';
 					self.showGeneratedKeyBanner(fullKey, serverUrl);
 				}

@@ -624,15 +624,22 @@ const methods = {
 				const vault_lines = filter(split(vault_raw, '\n'), l => length(trim(l)) > 0);
 				for (let i = 0; i < length(parsed); i++) {
 					const item = parsed[i];
-					if (!item || !item.key)
+					if (!item || !item.key || index(item.key, '*') < 0)
 						continue;
-					const m = match(item.key, /^(.+?)-?\*+$/);
-					if (!m || length(m[1]) < 8)
+
+					// Headscale 0.29.9 列表只返回 hskey-auth-<12位前缀>-***；
+					// 从本地 vault 中按前缀找回创建时仅显示一次的完整密钥。
+					let prefix = '' + item.key;
+					while (length(prefix) > 0 && substr(prefix, length(prefix) - 1, 1) === '*')
+						prefix = substr(prefix, 0, length(prefix) - 1);
+					if (length(prefix) > 0 && substr(prefix, length(prefix) - 1, 1) === '-')
+						prefix = substr(prefix, 0, length(prefix) - 1);
+					if (length(prefix) < 8)
 						continue;
-					const prefix = m[1];
+
 					for (let j = length(vault_lines) - 1; j >= 0; j--) {
 						const clean_fk = trim(vault_lines[j]);
-						if (index(clean_fk, prefix) === 0) {
+						if (index(clean_fk, '*') < 0 && length(clean_fk) > length(prefix) && index(clean_fk, prefix) === 0) {
 							item.full_key = clean_fk;
 							break;
 						}

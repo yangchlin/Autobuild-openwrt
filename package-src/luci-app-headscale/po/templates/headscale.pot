@@ -1969,3 +1969,9 @@ msgstr ""
 
 msgid "Alibaba Cloud RAM AccessKey Secret used for DNS-01 certificate validation."
 msgstr ""
+
+msgid "Full Key Unavailable"
+msgstr ""
+
+msgid "The server only returns a masked prefix. Create a new key and copy it immediately."
+msgstr ""

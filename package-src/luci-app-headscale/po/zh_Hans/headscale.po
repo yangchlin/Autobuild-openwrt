@@ -2347,3 +2347,9 @@ msgstr "阿里云 AccessKey Secret"
 
 msgid "Alibaba Cloud RAM AccessKey Secret used for DNS-01 certificate validation."
 msgstr "用于 DNS-01 证书验证的阿里云 RAM AccessKey Secret。"
+
+msgid "Full Key Unavailable"
+msgstr "完整密钥不可用"
+
+msgid "The server only returns a masked prefix. Create a new key and copy it immediately."
+msgstr "服务器仅返回脱敏前缀，无法恢复完整密钥。请重新创建密钥，并在生成后立即复制。"
