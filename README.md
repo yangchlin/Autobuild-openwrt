@@ -90,6 +90,7 @@ ImmortalWrt 旧版 LuCI 依赖 `rustdesk-server` 源包，则用本地预编译�
 
 在 x86_64 运行工作流时勾选 `headscale`（仅路由器/旁路由），构建时会加入 `headscale`（0.29.9）、`luci-app-headscale` 和 ACME（阿里云 DNS-01）相关包；不勾选则不编译。不依赖 Docker：
 
+- Headscale 0.29.9 要求 Go ≥ 1.27.5。工作流会在勾选 Headscale 时检查 `feeds/packages/lang/golang/golang1.27/Makefile`；如果 `packages` feed（例如 `yangchlin/packages` fork）仍是 Go 1.27.4，会在编译前自动升级为经过校验的 Go 1.27.5 配方，避免 `requires go >= 1.27.5` 编译失败
 - 包源码在 `package-src/headscale`、`package-src/luci-app-headscale`
 - 刷机后 SSH 运行 `/usr/sbin/headscale-setup`，按提示输入域名、高位端口（默认 8443）、阿里云 DNS AccessKey 和邮箱；脚本会自动申请证书、配置 Headscale、内置 DERP 和防火墙
 - 也支持在 LuCI 自动初始化：`VPN -> HeadScale -> Settings -> Initial Setup` 填写域名、HTTPS 端口（默认 8443）、ACME 邮箱、MagicDNS 基础域名、阿里云 AccessKey ID/Secret，点击“保存并应用”后会自动执行 `/usr/sbin/headscale-setup`。成功后写入 `/etc/headscale-setup.done`（日志：`/var/log/headscale-setup.log`）；修改域名或 AccessKey 后再次保存会自动重新初始化

@@ -104,6 +104,7 @@ luci-app-headscale/
   - `headscale`（来自配套仓库 [`openwrt-headscale`](https://github.com/permails/openwrt-headscale)）
   - `luci-base`
   - `rpcd-mod-ucode`
+  - `coreutils-timeout`（为 Headscale CLI 命令提供超时保护）
 
 ---
 

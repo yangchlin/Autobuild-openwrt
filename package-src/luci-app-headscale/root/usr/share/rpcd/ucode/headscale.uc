@@ -53,17 +53,35 @@ function is_headscale_running() {
 	return get_procd_state().running;
 }
 
-function run_headscale(args, capture_stderr) {
-	if (!is_headscale_running())
-		return { code: 1, stdout: 'Headscale service is stopped. Please start the service first.' };
+function find_timeout_bin() {
+	const candidates = ['/usr/bin/timeout', '/bin/timeout', '/usr/local/bin/timeout'];
+	for (let i = 0; i < length(candidates); i++) {
+		if (access(candidates[i], 'x'))
+			return candidates[i];
+	}
+	return '';
+}
 
-	const full = ['timeout', '5', HEADSCALE_BIN];
+function headscale_cmd(args) {
+	const full = [];
+	const timeout_bin = find_timeout_bin();
+	if (timeout_bin) {
+		push(full, timeout_bin);
+		push(full, '5');
+	}
+	push(full, HEADSCALE_BIN);
 	if (access(CONFIG_PATH))
 		push(full, '-c', CONFIG_PATH);
 	for (let i = 0; i < length(args); i++)
 		push(full, args[i]);
+	return full;
+}
 
-	return cmd_exec(full, capture_stderr);
+function run_headscale(args, capture_stderr) {
+	if (!is_headscale_running())
+		return { code: 1, stdout: 'Headscale service is stopped. Please start the service first.' };
+
+	return cmd_exec(headscale_cmd(args), capture_stderr);
 }
 
 function parse_json_safe(str, fallback) {
@@ -797,12 +815,7 @@ const methods = {
 			// If daemon is running, also verify via live headscale policy check
 			const procd_st = get_procd_state();
 			if (procd_st.running && access(HEADSCALE_BIN, 'x')) {
-				const check_args = ['timeout', '5', HEADSCALE_BIN];
-				if (access(CONFIG_PATH))
-					push(check_args, '-c', CONFIG_PATH);
-				push(check_args, 'policy', 'check', '-f', tmp_acl);
-
-				const check_res = cmd_exec(check_args, true);
+				const check_res = cmd_exec(headscale_cmd(['policy', 'check', '-f', tmp_acl]), true);
 				if (check_res.code !== 0) {
 					unlink(tmp_acl);
 					const lines = filter(split(check_res.stdout, '\n'), l => match(l, /error|invalid|parsing/i));

@@ -291,6 +291,25 @@ jobs:
             fi
           fi
 
+      # ---------- 4.3 Headscale 0.29.9 需要 Go >= 1.27.5 ----------
+      - name: 为 Headscale 准备 Go 1.27.5 工具链配方
+        if: ${{ env.ENABLE_HEADSCALE == 'true' }}
+        working-directory: openwrt
+        run: |
+          GO127_MAKEFILE=feeds/packages/lang/golang/golang1.27/Makefile
+          if [ ! -f "$GO127_MAKEFILE" ]; then
+            echo "未找到 $GO127_MAKEFILE"
+            exit 1
+          fi
+          GO127_PATCH=$(sed -n 's/^GO_VERSION_PATCH:=//p' "$GO127_MAKEFILE" | head -n 1)
+          echo "当前 golang1.27 补丁版本：${GO127_PATCH:-unknown}"
+          if [ -n "$GO127_PATCH" ] && [ "$GO127_PATCH" -lt 5 ]; then
+            sed -i 's/^GO_VERSION_PATCH:=.*/GO_VERSION_PATCH:=5/' "$GO127_MAKEFILE"
+            sed -i 's/^PKG_HASH:=.*/PKG_HASH:=72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779/' "$GO127_MAKEFILE"
+            echo "已将 golang1.27 升级到 1.27.5（Headscale 0.29.9 的最低要求）"
+          fi
+          grep -Eq '^GO_VERSION_PATCH:=([5-9]|[1-9][0-9]+)$' "$GO127_MAKEFILE"
+
       # ---------- 4.4 准备 UPX（x86_64 官方源压缩 tailscale 用）----------
       - name: 准备 UPX（x86_64 官方源）
         working-directory: openwrt
