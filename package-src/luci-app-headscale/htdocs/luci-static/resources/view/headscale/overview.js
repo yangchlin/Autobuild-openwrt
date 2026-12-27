@@ -217,13 +217,13 @@ return view.extend({
 					E('div', { 'class': 'hs-card-head' }, [
 						E('span', { 'class': 'hs-card-title' }, [ _('Registered Nodes') ]),
 						E('span', { 'class': headscale_ui.dotClass(onlineNodesCount > 0 ? 'ok' : 'muted') }, [
-							_('Online: ') + onlineNodesCount
+							_('ONLINE') + '：' + onlineNodesCount
 						])
 					]),
 					E('div', { 'class': 'hs-card-body' }, [
 						E('div', { 'class': 'hs-card-main' }, [ String(nodes.length) ]),
 						E('div', { 'class': 'hs-card-sub' }, [
-							_('Online: ') + onlineNodesCount + ' / ' + nodes.length + ' ' + _('nodes')
+							_('ONLINE') + '：' + onlineNodesCount + ' / ' + nodes.length + ' ' + _('nodes')
 						])
 					])
 				]),

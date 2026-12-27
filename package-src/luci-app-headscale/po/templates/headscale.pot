@@ -189,7 +189,7 @@ msgstr ""
 msgid "Are you sure you want to delete node: %s? This action cannot be undone."
 msgstr ""
 
-msgid "Are you sure you want to delete user: "
+msgid "Are you sure you want to delete user:"
 msgstr ""
 
 msgid "Are you sure you want to delete user: %s? This will also delete all associated nodes."
@@ -198,10 +198,10 @@ msgstr ""
 msgid "Are you sure you want to expire and disconnect node: %s?"
 msgstr ""
 
-msgid "Are you sure you want to expire node: "
+msgid "Are you sure you want to expire node:"
 msgstr ""
 
-msgid "Are you sure you want to permanently delete node: "
+msgid "Are you sure you want to permanently delete node:"
 msgstr ""
 
 msgid "Are you sure you want to revoke this pre-auth key?"
@@ -399,7 +399,7 @@ msgstr ""
 msgid "Detected SSL Domain:"
 msgstr ""
 
-msgid "Detected SSL Domain: "
+msgid "Detected SSL Domain:"
 msgstr ""
 
 msgid "Detected available system certificate: %s (%s)"
@@ -441,7 +441,7 @@ msgstr ""
 msgid "Enabling and starting Headscale service..."
 msgstr ""
 
-msgid "Enter a new display name for node ID: "
+msgid "Enter a new display name for node ID:"
 msgstr ""
 
 msgid "Enter a new display name for node: %s"
@@ -468,7 +468,7 @@ msgstr ""
 msgid "Error (Errors only)"
 msgstr ""
 
-msgid "Error: "
+msgid "Error:"
 msgstr ""
 
 msgid "Error: %s"
@@ -522,7 +522,7 @@ msgstr ""
 msgid "Failed to copy log."
 msgstr ""
 
-msgid "Failed to create user: "
+msgid "Failed to create user:"
 msgstr ""
 
 msgid "Failed to create user: %s"
@@ -531,7 +531,7 @@ msgstr ""
 msgid "Failed to generate key: %s"
 msgstr ""
 
-msgid "Failed to save policy: "
+msgid "Failed to save policy:"
 msgstr ""
 
 msgid "Failed to update routes: %s"
@@ -543,7 +543,7 @@ msgstr ""
 msgid "Filter:"
 msgstr ""
 
-msgid "Filter: "
+msgid "Filter:"
 msgstr ""
 
 msgid "Follow these 4 simple steps in sequence to complete your private VPN mesh network in 3 minutes."
@@ -747,7 +747,7 @@ msgstr ""
 msgid "Log copied to clipboard."
 msgstr ""
 
-msgid "Log file downloaded: "
+msgid "Log file downloaded:"
 msgstr ""
 
 msgid "Log in to your optical ISP modem admin page -> find \"Port Forwarding / Virtual Server\" -> forward external TCP 8080 to this OpenWrt router WAN IP."
@@ -897,7 +897,7 @@ msgstr ""
 msgid "Online:"
 msgstr ""
 
-msgid "Online: "
+msgid "Online:"
 msgstr ""
 
 msgid "Only allow nodes registered to this Headscale server to use the relay."
@@ -921,7 +921,7 @@ msgstr ""
 msgid "Operation failed:"
 msgstr ""
 
-msgid "Operation failed: "
+msgid "Operation failed:"
 msgstr ""
 
 msgid "Options"
@@ -972,7 +972,7 @@ msgstr ""
 msgid "Port:"
 msgstr ""
 
-msgid "Port: "
+msgid "Port:"
 msgstr ""
 
 msgid "Pre-Auth Key Generated"
@@ -1107,13 +1107,13 @@ msgstr ""
 msgid "Rows:"
 msgstr ""
 
-msgid "Rows: "
+msgid "Rows:"
 msgstr ""
 
 msgid "Rule #"
 msgstr ""
 
-msgid "Rule Summary: "
+msgid "Rule Summary:"
 msgstr ""
 
 msgid "SERVICE STATUS"
@@ -1197,7 +1197,7 @@ msgstr ""
 msgid "Source Devices (Who)"
 msgstr ""
 
-msgid "Specify comma-separated CIDR routes to approve for node: "
+msgid "Specify comma-separated CIDR routes to approve for node:"
 msgstr ""
 
 msgid "Start Service"
@@ -1482,7 +1482,7 @@ msgstr ""
 msgid "Firewall rules removed. External access is completely blocked."
 msgstr ""
 
-msgid "Failed to update firewall: "
+msgid "Failed to update firewall:"
 msgstr ""
 
 msgid "Re-apply and synchronize firewall rules with current settings"
@@ -1497,7 +1497,7 @@ msgstr ""
 msgid "Close WAN Firewall Port"
 msgstr ""
 
-msgid "PID: "
+msgid "PID:"
 msgstr ""
 
 msgid "Service is stopped"
@@ -1615,7 +1615,7 @@ msgstr ""
 msgid "Running"
 msgstr ""
 
-msgid "STUN port: "
+msgid "STUN port:"
 msgstr ""
 
 msgid "Server URL Quick Reference"
@@ -1850,16 +1850,16 @@ msgstr ""
 msgid "In Sync"
 msgstr ""
 
-msgid "Runtime DB: "
+msgid "Runtime DB:"
 msgstr ""
 
-msgid "Persistent DB: "
+msgid "Persistent DB:"
 msgstr ""
 
 msgid "backup ready"
 msgstr ""
 
-msgid "Active SQLite DB: "
+msgid "Active SQLite DB:"
 msgstr ""
 
 msgid "Detected Storage Status"

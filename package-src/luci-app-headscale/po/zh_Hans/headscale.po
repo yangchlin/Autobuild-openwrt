@@ -134,7 +134,7 @@ msgid "All Connected Devices (Any Target)"
 msgstr "所有已连接设备（任意目标）"
 
 msgid "All Devices (*)"
-msgstr "All Devices (*)"
+msgstr "所有设备 (*)"
 
 msgid "All Ports & Services (Full Access - Recommended)"
 msgstr "所有端口与服务（全部放行 - 推荐）"
@@ -190,7 +190,7 @@ msgstr "确定要删除规则 #"
 msgid "Are you sure you want to delete node: %s? This action cannot be undone."
 msgstr "确定要删除节点 %s 吗？此操作不可逆，设备将从组网中彻底注销。"
 
-msgid "Are you sure you want to delete user: "
+msgid "Are you sure you want to delete user:"
 msgstr "确定要删除用户："
 
 msgid "Are you sure you want to delete user: %s? This will also delete all associated nodes."
@@ -199,10 +199,10 @@ msgstr "确定要删除用户 %s 吗？这将同时注销并删除该用户下�
 msgid "Are you sure you want to expire and disconnect node: %s?"
 msgstr "确定要使节点 %s 到期并强制断开其连接吗？"
 
-msgid "Are you sure you want to expire node: "
+msgid "Are you sure you want to expire node:"
 msgstr "确定要注销此节点："
 
-msgid "Are you sure you want to permanently delete node: "
+msgid "Are you sure you want to permanently delete node:"
 msgstr "确定要永久删除节点："
 
 msgid "Are you sure you want to revoke this pre-auth key?"
@@ -398,9 +398,9 @@ msgid "Destination & Ports"
 msgstr "目标设备与放行端口"
 
 msgid "Detected SSL Domain:"
-msgstr "Detected SSL Domain:"
+msgstr "检测到的 SSL 域名："
 
-msgid "Detected SSL Domain: "
+msgid "Detected SSL Domain:"
 msgstr "检测到可用 SSL 域名："
 
 msgid "Detected available system certificate: %s (%s)"
@@ -442,7 +442,7 @@ msgstr "在当前路由器上启用内置 DERP 中继服务器，以打通对称
 msgid "Enabling and starting Headscale service..."
 msgstr "正在启用并启动 Headscale 服务..."
 
-msgid "Enter a new display name for node ID: "
+msgid "Enter a new display name for node ID:"
 msgstr "请输入节点的新显示名称（节点 ID: "
 
 msgid "Enter a new display name for node: %s"
@@ -469,7 +469,7 @@ msgstr "错误 (Error)"
 msgid "Error (Errors only)"
 msgstr "错误 (Error - 仅错误)"
 
-msgid "Error: "
+msgid "Error:"
 msgstr "错误: "
 
 msgid "Error: %s"
@@ -523,7 +523,7 @@ msgstr "外网访问已拦截"
 msgid "Failed to copy log."
 msgstr "复制日志失败。"
 
-msgid "Failed to create user: "
+msgid "Failed to create user:"
 msgstr "创建用户失败："
 
 msgid "Failed to create user: %s"
@@ -532,7 +532,7 @@ msgstr "创建用户失败：%s"
 msgid "Failed to generate key: %s"
 msgstr "生成密钥失败：%s"
 
-msgid "Failed to save policy: "
+msgid "Failed to save policy:"
 msgstr "保存策略失败："
 
 msgid "Failed to update routes: %s"
@@ -542,9 +542,9 @@ msgid "Filter log entries..."
 msgstr "筛选过滤日志条目..."
 
 msgid "Filter:"
-msgstr "Filter:"
+msgstr "筛选："
 
-msgid "Filter: "
+msgid "Filter:"
 msgstr "筛选过滤: "
 
 msgid "Follow these 4 simple steps in sequence to complete your private VPN mesh network in 3 minutes."
@@ -754,7 +754,7 @@ msgstr "日志已成功清空。"
 msgid "Log copied to clipboard."
 msgstr "日志内容已成功复制到剪贴板。"
 
-msgid "Log file downloaded: "
+msgid "Log file downloaded:"
 msgstr "日志文件已下载: "
 
 msgid "Log in to your optical ISP modem admin page -> find \"Port Forwarding / Virtual Server\" -> forward external TCP 8188 to this OpenWrt router WAN IP."
@@ -905,9 +905,9 @@ msgid "Online"
 msgstr "正常在线"
 
 msgid "Online:"
-msgstr "Online:"
+msgstr "在线："
 
-msgid "Online: "
+msgid "Online:"
 msgstr "在线数："
 
 msgid "Only allow nodes registered to this Headscale server to use the relay."
@@ -929,9 +929,9 @@ msgid "Open iOS system Settings -> scroll down to Tailscale -> enable \"Custom S
 msgstr "打开 iOS 系统“设置” -> 向下滑动找到 Tailscale -> 开启“Custom Server (自定义服务器)” -> 粘贴服务器地址。"
 
 msgid "Operation failed:"
-msgstr "Operation failed:"
+msgstr "操作失败："
 
-msgid "Operation failed: "
+msgid "Operation failed:"
 msgstr "操作失败："
 
 msgid "Options"
@@ -980,9 +980,9 @@ msgid "Policy"
 msgstr "策略"
 
 msgid "Port:"
-msgstr "Port:"
+msgstr "端口："
 
-msgid "Port: "
+msgid "Port:"
 msgstr "放行端口："
 
 msgid "Pre-Auth Key Generated"
@@ -1115,15 +1115,15 @@ msgid "Routes:"
 msgstr "路由："
 
 msgid "Rows:"
-msgstr "Rows:"
+msgstr "行数："
 
-msgid "Rows: "
+msgid "Rows:"
 msgstr "行数: "
 
 msgid "Rule #"
 msgstr "规则 #"
 
-msgid "Rule Summary: "
+msgid "Rule Summary:"
 msgstr "规则效果预览："
 
 msgid "SERVICE STATUS"
@@ -1207,7 +1207,7 @@ msgstr "流量发起方 (源设备)"
 msgid "Source Devices (Who)"
 msgstr "发起源设备 (Who)"
 
-msgid "Specify comma-separated CIDR routes to approve for node: "
+msgid "Specify comma-separated CIDR routes to approve for node:"
 msgstr "请输入要批准放行的子网路由 CIDR（多个用逗号隔开），节点："
 
 msgid "Start Service"
@@ -1495,7 +1495,7 @@ msgstr "防火墙规则下发成功！WAN 口 TCP %s 端口现已允许外网访
 msgid "Firewall rules removed. External access is completely blocked."
 msgstr "防火墙规则已移除，外网访问已完全阻断。"
 
-msgid "Failed to update firewall: "
+msgid "Failed to update firewall:"
 msgstr "更新防火墙规则失败："
 
 msgid "Re-apply and synchronize firewall rules with current settings"
@@ -1510,7 +1510,7 @@ msgstr "开启 WAN 口防火墙端口"
 msgid "Close WAN Firewall Port"
 msgstr "关闭 WAN 口防火墙端口"
 
-msgid "PID: "
+msgid "PID:"
 msgstr "进程 PID: "
 
 msgid "PID:"
@@ -1525,7 +1525,7 @@ msgstr "服务未启用"
 msgid "Failed to update firewall:"
 msgstr "更新防火墙规则失败："
 
-msgid "Failed to update firewall: "
+msgid "Failed to update firewall:"
 msgstr "更新防火墙规则失败："
 
 msgid "Service not running, unable to create user"
@@ -1708,7 +1708,7 @@ msgstr "下发给客户端的上游 DNS 解析服务器（如 223.5.5.5, 119.29.
 msgid "Destination Device & Port (What)"
 msgstr "目标设备与放行端口 (What)"
 
-msgid "Detected system SSL certificate: "
+msgid "Detected system SSL certificate:"
 msgstr "检测到系统 SSL 证书："
 
 msgid "Domain suffix used for MagicDNS (e.g. example.com or home.internal)."
@@ -1993,7 +1993,7 @@ msgstr "规则已暂存，请点击下方「保存并应用」使其生效。"
 msgid "Running"
 msgstr "运行中"
 
-msgid "STUN port: "
+msgid "STUN port:"
 msgstr "STUN 端口："
 
 msgid "Server URL Quick Reference"
@@ -2228,16 +2228,16 @@ msgstr "立即同步数据库到闪存"
 msgid "In Sync"
 msgstr "已同步"
 
-msgid "Runtime DB: "
+msgid "Runtime DB:"
 msgstr "运行时路径："
 
-msgid "Persistent DB: "
+msgid "Persistent DB:"
 msgstr "持久化路径："
 
 msgid "backup ready"
 msgstr "含历史备份"
 
-msgid "Active SQLite DB: "
+msgid "Active SQLite DB:"
 msgstr "当前数据库路径："
 
 msgid "Detected Storage Status"
